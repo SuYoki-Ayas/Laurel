@@ -40,7 +40,7 @@ MainWindow::MainWindow(Database &database, SettingsRepository &settings, QWidget
     , m_database(database)
     , m_settings(settings)
 {
-    setWindowTitle(QStringLiteral("laurel~ %1").arg(QStringLiteral(LAUREL_VERSION)));
+    setWindowTitle(QStringLiteral("laurel %1").arg(QStringLiteral(LAUREL_VERSION)));
     setMinimumSize(1024, 680);
     resize(1240, 800);
     buildUi();
