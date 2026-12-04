@@ -2,7 +2,7 @@
 
 #include <QSqlError>
 
-namespace cutee::db {
+namespace laurel::db {
 
 Result<void> execute(QSqlDatabase db, const QString &sql, const QVariantList &bindings)
 {
@@ -29,4 +29,4 @@ QString lastErrorText(const QSqlQuery &query)
     return query.lastError().text();
 }
 
-} // namespace cutee::db
+} // namespace laurel::db

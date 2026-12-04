@@ -5,7 +5,7 @@
 #include "core/Models.h"
 #include "core/Result.h"
 
-namespace cutee {
+namespace laurel {
 
 class Database;
 
@@ -26,4 +26,4 @@ private:
     Database &m_database;
 };
 
-} // namespace cutee
+} // namespace laurel

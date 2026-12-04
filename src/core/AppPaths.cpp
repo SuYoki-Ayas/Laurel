@@ -3,17 +3,17 @@
 #include <QDir>
 #include <QStandardPaths>
 
-namespace cutee {
+namespace laurel {
 
 QString AppPaths::dataDirectory()
 {
-    const QString override = qEnvironmentVariable("CUTEE_DATA_DIR");
+    const QString override = qEnvironmentVariable("LAUREL_DATA_DIR");
     if (!override.isEmpty())
         return QDir::cleanPath(override);
 
     QString location = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     if (location.isEmpty())
-        location = QDir::current().filePath(QStringLiteral("cutee-data"));
+        location = QDir::current().filePath(QStringLiteral("laurel-data"));
     return QDir::cleanPath(location);
 }
 
@@ -26,7 +26,7 @@ QString AppPaths::ensureDataDirectory()
 
 QString AppPaths::databaseFile()
 {
-    return QDir(dataDirectory()).filePath(QStringLiteral("cutee.db"));
+    return QDir(dataDirectory()).filePath(QStringLiteral("laurel.db"));
 }
 
 QString AppPaths::logDirectory()
@@ -36,7 +36,7 @@ QString AppPaths::logDirectory()
 
 QString AppPaths::logFile()
 {
-    return QDir(logDirectory()).filePath(QStringLiteral("cutee.log"));
+    return QDir(logDirectory()).filePath(QStringLiteral("laurel.log"));
 }
 
 QString AppPaths::backupDirectory()
@@ -44,4 +44,4 @@ QString AppPaths::backupDirectory()
     return QDir(dataDirectory()).filePath(QStringLiteral("backups"));
 }
 
-} // namespace cutee
+} // namespace laurel

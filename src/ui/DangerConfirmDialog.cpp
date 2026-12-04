@@ -8,7 +8,7 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-namespace cutee::ui {
+namespace laurel::ui {
 namespace {
 
 QLabel *bulletLabel(const QStringList &bullets, QWidget *parent)
@@ -110,4 +110,4 @@ bool confirmTyped(QWidget *parent, const DangerPrompt &prompt)
     return dialog.exec() == QDialog::Accepted;
 }
 
-} // namespace cutee::ui
+} // namespace laurel::ui

@@ -9,7 +9,7 @@
 #include <QVBoxLayout>
 #include <QWidget>
 
-namespace cutee::ui {
+namespace laurel::ui {
 namespace {
 
 QLabel *makeLabel(const QString &text, const char *objectName, const char *role, QWidget *parent)
@@ -137,4 +137,4 @@ bool confirmDanger(QWidget *parent, const QString &title, const QString &text,
     return box.clickedButton() == accept;
 }
 
-} // namespace cutee::ui
+} // namespace laurel::ui

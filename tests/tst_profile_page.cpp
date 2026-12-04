@@ -11,7 +11,7 @@
 #include "storage/StudentProfileRepository.h"
 #include "ui/ProfilePage.h"
 
-using namespace cutee;
+using namespace laurel;
 
 namespace {
 

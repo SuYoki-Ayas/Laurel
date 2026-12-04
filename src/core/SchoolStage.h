@@ -4,7 +4,7 @@
 #include <QString>
 #include <QStringList>
 
-namespace cutee {
+namespace laurel {
 
 /// Chinese school ladder. The three stages are consecutive:
 /// 小学 1–6 → 初中 1–3 → 高中 1–3 (12 years in total).
@@ -47,4 +47,4 @@ struct GradeInfo
 
 GradeInfo resolveGrade(SchoolStage entryStage, int enrollmentYear, const QDate &today);
 
-} // namespace cutee
+} // namespace laurel

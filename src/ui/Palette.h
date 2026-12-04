@@ -3,7 +3,7 @@
 #include <QColor>
 #include <QString>
 
-namespace cutee::palette {
+namespace laurel::palette {
 
 /// The five brand pastels. They are the only accent colours of the product and
 /// are used as surfaces and state colours in the QSS and in model-painted cells.
@@ -53,4 +53,4 @@ inline QColor color(const char *hex)
     return QColor(QString::fromLatin1(hex));
 }
 
-} // namespace cutee::palette
+} // namespace laurel::palette

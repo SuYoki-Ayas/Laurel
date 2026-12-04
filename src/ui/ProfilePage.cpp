@@ -17,13 +17,13 @@
 #include <QSpinBox>
 #include <QVBoxLayout>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 constexpr char kFirstRunBanner[] =
-    "欢迎使用 CUTEE！本工具负责维护您的成绩档案，请先填写基本信息，保存后即可开始记录成绩。";
+    "欢迎使用 laurel！本工具负责维护您的成绩档案，请先填写基本信息，保存后即可开始记录成绩。";
 constexpr char kNormalBanner[] =
-    "CUTEE负责维护您的档案和成绩。修改后点击“保存修改”，历史成绩会自动关联。";
+    "laurel负责维护您的档案和成绩。修改后点击“保存修改”，历史成绩会自动关联。";
 
 /// Compares only the user editable fields, so timestamps do not mark the form
 /// as changed.
@@ -309,4 +309,4 @@ void ProfilePage::save()
     emit profileSaved();
 }
 
-} // namespace cutee
+} // namespace laurel

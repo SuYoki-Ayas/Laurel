@@ -19,7 +19,7 @@ class QStackedWidget;
 class QTableView;
 class QTimer;
 
-namespace cutee {
+namespace laurel {
 
 class Database;
 class ScoreFilterProxyModel;
@@ -109,4 +109,4 @@ private:
     QVector<QAction *> m_columnActions;
 };
 
-} // namespace cutee
+} // namespace laurel

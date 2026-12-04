@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-project(CUTEE VERSION 1.0.0 LANGUAGES CXX)
+project(laurel VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -14,7 +14,7 @@ find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Sql Concurrent Test Gr
 
 qt_standard_project_setup(REQUIRES 6.5)
 
-set(CUTEE_CORE_SOURCES
+set(LAUREL_CORE_SOURCES
     src/core/AppPaths.h
     src/core/AppPaths.cpp
     src/core/Logging.h
@@ -52,34 +52,34 @@ set(CUTEE_CORE_SOURCES
     src/service/ScoreService.cpp
 )
 
-add_library(cutee_core STATIC ${CUTEE_CORE_SOURCES})
-target_include_directories(cutee_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
-target_link_libraries(cutee_core PUBLIC Qt6::Core Qt6::Sql)
-target_compile_definitions(cutee_core PUBLIC CUTEE_VERSION="${PROJECT_VERSION}")
+add_library(laurel_core STATIC ${LAUREL_CORE_SOURCES})
+target_include_directories(laurel_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+target_link_libraries(laurel_core PUBLIC Qt6::Core Qt6::Sql)
+target_compile_definitions(laurel_core PUBLIC LAUREL_VERSION="${PROJECT_VERSION}")
 
 if(MSVC)
-    target_compile_options(cutee_core PRIVATE /W4)
+    target_compile_options(laurel_core PRIVATE /W4)
 else()
-    target_compile_options(cutee_core PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(laurel_core PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
 # Presentation models shared by the pages and the unit tests. They need Qt Gui
 # only for role colours, so they stay out of the executable target.
-add_library(cutee_models STATIC
+add_library(laurel_models STATIC
     src/ui/ScoreTableModel.h
     src/ui/ScoreTableModel.cpp
     src/ui/Palette.h
 )
-target_link_libraries(cutee_models PUBLIC cutee_core Qt6::Gui)
+target_link_libraries(laurel_models PUBLIC laurel_core Qt6::Gui)
 
 if(MSVC)
-    target_compile_options(cutee_models PRIVATE /W4)
+    target_compile_options(laurel_models PRIVATE /W4)
 else()
-    target_compile_options(cutee_models PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(laurel_models PRIVATE -Wall -Wextra -Wpedantic)
 endif()
 
-qt_add_executable(CUTEE
-    resources/cutee.qrc
+qt_add_executable(laurel
+    resources/laurel.qrc
     src/app/main.cpp
     src/app/MainWindow.h
     src/app/MainWindow.cpp
@@ -110,13 +110,13 @@ qt_add_executable(CUTEE
     src/ui/SubjectPage.h
     src/ui/SubjectPage.cpp
 )
-set_target_properties(CUTEE PROPERTIES
+set_target_properties(laurel PROPERTIES
     WIN32_EXECUTABLE "$<NOT:$<CONFIG:Debug>>"
     AUTORCC ON)
-target_link_libraries(CUTEE PRIVATE cutee_core cutee_models Qt6::Widgets Qt6::Concurrent Qt6::Graphs Qt6::QuickWidgets)
+target_link_libraries(laurel PRIVATE laurel_core laurel_models Qt6::Widgets Qt6::Concurrent Qt6::Graphs Qt6::QuickWidgets)
 
-option(CUTEE_BUILD_TESTS "Build the Qt Test suites" ON)
-if(CUTEE_BUILD_TESTS)
+option(LAUREL_BUILD_TESTS "Build the Qt Test suites" ON)
+if(LAUREL_BUILD_TESTS)
     enable_testing()
     add_subdirectory(tests)
 endif()

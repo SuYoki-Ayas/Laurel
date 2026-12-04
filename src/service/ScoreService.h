@@ -11,7 +11,7 @@
 #include "storage/ExamRecordRepository.h"
 #include "storage/SubjectRepository.h"
 
-namespace cutee {
+namespace laurel {
 
 class Database;
 
@@ -53,4 +53,4 @@ private:
     SubjectRepository m_subjects;
 };
 
-} // namespace cutee
+} // namespace laurel

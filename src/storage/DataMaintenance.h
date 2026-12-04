@@ -4,7 +4,7 @@
 
 #include "core/Result.h"
 
-namespace cutee {
+namespace laurel {
 
 class Database;
 
@@ -20,7 +20,7 @@ Result<void> exportSnapshot(Database &database, const QString &targetPath);
 /// Stores a snapshot under `<data>/backups/` and returns the created path.
 Result<QString> createBackup(Database &database, const QString &label);
 
-/// Checks that `path` is a readable CUTEE database and returns its schema
+/// Checks that `path` is a readable laurel database and returns its schema
 /// version. The file is opened read-only and left untouched.
 Result<int> inspectDatabaseFile(const QString &path);
 
@@ -35,4 +35,4 @@ Result<QString> importDatabaseFile(Database &database, const QString &sourcePath
 Result<void> resetAllData(Database &database);
 
 } // namespace maintenance
-} // namespace cutee
+} // namespace laurel

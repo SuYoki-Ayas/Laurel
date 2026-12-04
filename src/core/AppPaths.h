@@ -2,10 +2,10 @@
 
 #include <QString>
 
-namespace cutee {
+namespace laurel {
 
 /// All mutable application data lives under a single per-user directory so that
-/// backups, resets and packaging stay simple. CUTEE_DATA_DIR overrides the
+/// backups, resets and packaging stay simple. LAUREL_DATA_DIR overrides the
 /// location (used by tests and portable deployments).
 class AppPaths
 {
@@ -19,4 +19,4 @@ public:
     static QString backupDirectory();
 };
 
-} // namespace cutee
+} // namespace laurel

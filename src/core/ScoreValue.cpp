@@ -4,7 +4,7 @@
 
 #include <cmath>
 
-namespace cutee::scoreutil {
+namespace laurel::scoreutil {
 namespace {
 
 QString trimZeros(QString text)
@@ -77,4 +77,4 @@ double rateOf(qint64 scoreHundredths, qint64 fullScoreHundredths)
     return static_cast<double>(scoreHundredths) / static_cast<double>(fullScoreHundredths);
 }
 
-} // namespace cutee::scoreutil
+} // namespace laurel::scoreutil

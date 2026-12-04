@@ -20,7 +20,7 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
-namespace cutee {
+namespace laurel {
 
 LogPage::LogPage(QWidget *parent)
     : QWidget(parent)
@@ -115,4 +115,4 @@ void LogPage::openLogDirectory()
     QDesktopServices::openUrl(QUrl::fromLocalFile(directory));
 }
 
-} // namespace cutee
+} // namespace laurel

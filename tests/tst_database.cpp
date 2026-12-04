@@ -11,7 +11,7 @@
 #include "storage/SettingsRepository.h"
 #include "storage/StudentProfileRepository.h"
 
-using namespace cutee;
+using namespace laurel;
 
 class TestDatabase : public QObject
 {

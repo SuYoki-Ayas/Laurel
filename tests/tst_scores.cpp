@@ -11,7 +11,7 @@
 #include "storage/ExamRecordRepository.h"
 #include "storage/SubjectRepository.h"
 
-using namespace cutee;
+using namespace laurel;
 
 class TestScores : public QObject
 {

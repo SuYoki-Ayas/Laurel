@@ -35,7 +35,7 @@
 
 #include <utility>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 constexpr int kKeywordDelayMs = 180;
@@ -45,7 +45,7 @@ ScoreLoadOutcome runScoreLoad(const QString &databasePath)
 {
     ScoreLoadOutcome outcome;
 
-    Database database(QStringLiteral("cutee_scores_%1")
+    Database database(QStringLiteral("laurel_scores_%1")
                           .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
     auto opened = database.open(databasePath);
     if (!opened) {
@@ -708,4 +708,4 @@ void ScorePage::saveColumnVisibility()
     m_settings.setValue(QLatin1String(settings::kScoreHiddenColumns), hidden.join(QLatin1Char(',')));
 }
 
-} // namespace cutee
+} // namespace laurel

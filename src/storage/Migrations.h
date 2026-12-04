@@ -4,7 +4,7 @@
 #include <QStringList>
 #include <QVector>
 
-namespace cutee {
+namespace laurel {
 
 struct Migration
 {
@@ -18,4 +18,4 @@ const QVector<Migration> &migrations();
 
 int targetSchemaVersion();
 
-} // namespace cutee
+} // namespace laurel

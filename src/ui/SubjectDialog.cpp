@@ -14,7 +14,7 @@
 #include <QSpinBox>
 #include <QVBoxLayout>
 
-namespace cutee {
+namespace laurel {
 
 SubjectDialog::SubjectDialog(const Subject &subject, bool isNew, QWidget *parent)
     : QDialog(parent)
@@ -99,4 +99,4 @@ void SubjectDialog::accept()
     QDialog::accept();
 }
 
-} // namespace cutee
+} // namespace laurel

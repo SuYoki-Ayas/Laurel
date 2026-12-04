@@ -5,13 +5,13 @@
 
 #include "core/Result.h"
 
-namespace cutee {
+namespace laurel {
 
 /// Owns one named QSqlDatabase connection and applies schema migrations.
 class Database
 {
 public:
-    explicit Database(QString connectionName = QStringLiteral("cutee_main"));
+    explicit Database(QString connectionName = QStringLiteral("laurel_main"));
     ~Database();
 
     Database(const Database &) = delete;
@@ -36,4 +36,4 @@ private:
     QString m_filePath;
 };
 
-} // namespace cutee
+} // namespace laurel

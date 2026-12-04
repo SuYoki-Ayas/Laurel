@@ -11,7 +11,7 @@
 #include "storage/SettingsRepository.h"
 #include "storage/StudentProfileRepository.h"
 
-using namespace cutee;
+using namespace laurel;
 
 /// Export / import / reset must never leave the application without data: an
 /// import replaces the file but keeps a snapshot of what was there before.
@@ -24,7 +24,7 @@ private slots:
     void cleanup();
 
     void exportCreatesReadableSnapshot();
-    void inspectRejectsNonCuteeFiles();
+    void inspectRejectsNonLaurelFiles();
     void importReplacesDataAndBacksUp();
     void importRefusesLiveDatabase();
     void resetClearsRowsButKeepsSettings();
@@ -95,7 +95,7 @@ void TestDataMaintenance::exportCreatesReadableSnapshot()
     QVERIFY(maintenance::exportSnapshot(*m_database, target).ok());
 }
 
-void TestDataMaintenance::inspectRejectsNonCuteeFiles()
+void TestDataMaintenance::inspectRejectsNonLaurelFiles()
 {
     const QString text = m_directory.filePath(QStringLiteral("not-a-db.db"));
     QFile file(text);
@@ -105,7 +105,7 @@ void TestDataMaintenance::inspectRejectsNonCuteeFiles()
     QVERIFY(!maintenance::inspectDatabaseFile(text).ok());
     QVERIFY(!maintenance::inspectDatabaseFile(m_directory.filePath(QStringLiteral("missing.db"))).ok());
 
-    // A plain (non-CUTEE) SQLite database is rejected as well.
+    // A plain (non-laurel) SQLite database is rejected as well.
     const QString other = m_directory.filePath(QStringLiteral("plain.db"));
     {
         Database plain(QStringLiteral("test-plain-%1").arg(m_counter));
@@ -160,7 +160,7 @@ void TestDataMaintenance::importReplacesDataAndBacksUp()
 
     // No staging leftovers next to the live database.
     const QDir directory(QFileInfo(dbPath()).absolutePath());
-    QVERIFY(directory.entryList({QStringLiteral("cutee-import-*")}, QDir::Files).isEmpty());
+    QVERIFY(directory.entryList({QStringLiteral("laurel-import-*")}, QDir::Files).isEmpty());
 }
 
 void TestDataMaintenance::importRefusesLiveDatabase()
@@ -175,7 +175,7 @@ void TestDataMaintenance::resetClearsRowsButKeepsSettings()
 {
     seedProfile(QStringLiteral("林小满"));
     SettingsRepository settings(*m_database);
-    QVERIFY(settings.setValue(QLatin1String(cutee::settings::kLogLevel),
+    QVERIFY(settings.setValue(QLatin1String(laurel::settings::kLogLevel),
                               QStringLiteral("debug"))
                 .ok());
 
@@ -203,7 +203,7 @@ void TestDataMaintenance::resetClearsRowsButKeepsSettings()
     QCOMPARE(count(*m_database, QStringLiteral("exam_records")), 0);
 
     // Settings and schema survive a reset.
-    QCOMPARE(settings.value(QLatin1String(cutee::settings::kLogLevel)).value(),
+    QCOMPARE(settings.value(QLatin1String(laurel::settings::kLogLevel)).value(),
              QStringLiteral("debug"));
     QCOMPARE(m_database->schemaVersion(), targetSchemaVersion());
 }

@@ -8,7 +8,7 @@
 
 #include "core/Models.h"
 
-namespace cutee {
+namespace laurel {
 
 /// Read-only table model over a snapshot of exam records. Every value the view
 /// needs is computed here so QTableView never has to build item objects, which
@@ -91,4 +91,4 @@ private:
     QString m_keyword;
 };
 
-} // namespace cutee
+} // namespace laurel

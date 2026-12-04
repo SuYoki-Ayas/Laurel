@@ -2,7 +2,7 @@
 
 #include <array>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 struct StageDescriptor
@@ -121,4 +121,4 @@ GradeInfo resolveGrade(SchoolStage entryStage, int enrollmentYear, const QDate &
     return info;
 }
 
-} // namespace cutee
+} // namespace laurel

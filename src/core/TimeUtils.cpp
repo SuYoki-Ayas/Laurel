@@ -1,6 +1,6 @@
 #include "core/TimeUtils.h"
 
-namespace cutee::timeutil {
+namespace laurel::timeutil {
 
 QString toIso(const QDateTime &dateTime)
 {
@@ -50,4 +50,4 @@ QString formatDuration(qint64 seconds)
         .arg(secs, 2, 10, QLatin1Char('0'));
 }
 
-} // namespace cutee::timeutil
+} // namespace laurel::timeutil

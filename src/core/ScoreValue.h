@@ -4,7 +4,7 @@
 
 #include <optional>
 
-namespace cutee::scoreutil {
+namespace laurel::scoreutil {
 
 constexpr qint64 kHundredthsPerPoint = 100;
 
@@ -21,4 +21,4 @@ QString formatRate(qint64 scoreHundredths, qint64 fullScoreHundredths);
 
 double rateOf(qint64 scoreHundredths, qint64 fullScoreHundredths);
 
-} // namespace cutee::scoreutil
+} // namespace laurel::scoreutil

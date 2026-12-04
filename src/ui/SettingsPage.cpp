@@ -26,7 +26,7 @@
 #include <QUrl>
 #include <QVBoxLayout>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 QWidget *readOnlyPathRow(QLineEdit **field, const QString &text, QPushButton **button,
@@ -205,8 +205,8 @@ QWidget *SettingsPage::buildAboutSection()
     layout->setSpacing(8);
 
     layout->addWidget(ui::makeHintLabel(
-        QStringLiteral("CUTEE %1 是 Windows下 采用 Qt6 开发的 成绩管理工具")
-            .arg(QStringLiteral(CUTEE_VERSION)),
+        QStringLiteral("laurel %1 是 Windows下 采用 Qt6 开发的 成绩管理工具")
+            .arg(QStringLiteral(LAUREL_VERSION)),
         group));
 
     layout->addWidget(ui::makeHintLabel(
@@ -328,7 +328,7 @@ void SettingsPage::exportDatabase()
     QDir().mkpath(AppPaths::backupDirectory());
     const QString suggested =
         QDir(AppPaths::backupDirectory())
-            .filePath(QStringLiteral("cutee-%1.db")
+            .filePath(QStringLiteral("laurel-%1.db")
                           .arg(QDateTime::currentDateTime().toString(
                               QStringLiteral("yyyyMMdd-HHmmss"))));
 
@@ -465,4 +465,4 @@ void SettingsPage::showFeedback(const QString &message, bool error)
     ui::applyRole(m_feedback, error ? "error" : "success");
 }
 
-} // namespace cutee
+} // namespace laurel

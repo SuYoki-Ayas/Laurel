@@ -6,7 +6,7 @@ class QCheckBox;
 class QPlainTextEdit;
 class QTimer;
 
-namespace cutee {
+namespace laurel {
 
 /// Shows the tail of the rotating application log.
 class LogPage : public QWidget
@@ -30,4 +30,4 @@ private:
     QTimer *m_timer = nullptr;
 };
 
-} // namespace cutee
+} // namespace laurel

@@ -8,7 +8,7 @@ class QPushButton;
 class QVBoxLayout;
 class QWidget;
 
-namespace cutee::ui {
+namespace laurel::ui {
 
 /// Shared spacing so every page has identical outer margins and rhythm.
 inline constexpr int kPageMargin = 24;
@@ -44,4 +44,4 @@ void clearRole(QWidget *widget);
 bool confirmDanger(QWidget *parent, const QString &title, const QString &text,
                    const QString &acceptText);
 
-} // namespace cutee::ui
+} // namespace laurel::ui

@@ -1,7 +1,7 @@
 /*
- * CUTEE light theme — the single application-wide style sheet.
- * Loaded from resources/cutee.qrc as :/styles/app.qss and applied once in
- * cutee::theme::apply(). Widgets opt into variants with the dynamic property
+ * laurel light theme — the single application-wide style sheet.
+ * Loaded from resources/laurel.qrc as :/styles/app.qss and applied once in
+ * laurel::theme::apply(). Widgets opt into variants with the dynamic property
  * `uiRole` (see src/ui/UiKit.h) instead of local setStyleSheet() calls.
  *
  * Palette (see src/ui/Palette.h, keep both in sync):

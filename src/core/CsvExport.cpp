@@ -2,7 +2,7 @@
 
 #include <QSaveFile>
 
-namespace cutee::csvutil {
+namespace laurel::csvutil {
 
 QString escapeField(const QString &value)
 {
@@ -51,4 +51,4 @@ Result<void> writeFile(const QString &path, const QString &content)
     return {};
 }
 
-} // namespace cutee::csvutil
+} // namespace laurel::csvutil

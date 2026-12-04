@@ -9,7 +9,7 @@
 #include <climits>
 #include <cmath>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 AggregateBucket bucketFor(const QVector<ExamRecord> &records)
@@ -161,4 +161,4 @@ ScoreSummary buildScoreSummary(const QVector<ExamRecord> &records,
     return summary;
 }
 
-} // namespace cutee
+} // namespace laurel

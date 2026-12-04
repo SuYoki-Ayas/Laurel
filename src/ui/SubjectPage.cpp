@@ -20,7 +20,7 @@
 #include <QTableWidget>
 #include <QVBoxLayout>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 constexpr int kIdRole = Qt::UserRole + 1;
@@ -370,4 +370,4 @@ void SubjectPage::updateActions()
     }
 }
 
-} // namespace cutee
+} // namespace laurel

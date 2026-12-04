@@ -9,7 +9,7 @@
 #include "storage/Database.h"
 #include "storage/SubjectRepository.h"
 
-using namespace cutee;
+using namespace laurel;
 
 class TestSummary : public QObject
 {

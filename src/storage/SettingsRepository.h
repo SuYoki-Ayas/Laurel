@@ -4,7 +4,7 @@
 
 #include "core/Result.h"
 
-namespace cutee {
+namespace laurel {
 
 class Database;
 
@@ -33,4 +33,4 @@ inline constexpr char kScoreHiddenColumns[] = "ui.score_hidden_columns";
 
 } // namespace settings
 
-} // namespace cutee
+} // namespace laurel

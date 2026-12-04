@@ -15,7 +15,7 @@
 #include <QStyleFactory>
 #include <QTranslator>
 
-namespace cutee::theme {
+namespace laurel::theme {
 namespace {
 
 QColor color(const char *hex)
@@ -98,4 +98,4 @@ void apply(QApplication &app)
     qInfo().noquote() << QStringLiteral("已应用浅色主题样式表（%1 字符）").arg(sheet.size());
 }
 
-} // namespace cutee::theme
+} // namespace laurel::theme

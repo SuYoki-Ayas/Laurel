@@ -1,6 +1,6 @@
 #include "storage/Migrations.h"
 
-namespace cutee {
+namespace laurel {
 
 const QVector<Migration> &migrations()
 {
@@ -91,4 +91,4 @@ int targetSchemaVersion()
     return target;
 }
 
-} // namespace cutee
+} // namespace laurel

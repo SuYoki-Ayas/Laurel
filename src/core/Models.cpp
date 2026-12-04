@@ -1,6 +1,6 @@
 #include "core/Models.h"
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 struct ExamTypeName
@@ -58,4 +58,4 @@ QString StudentProfile::displayName() const
     return name.trimmed();
 }
 
-} // namespace cutee
+} // namespace laurel

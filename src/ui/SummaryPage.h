@@ -12,7 +12,7 @@ class QPushButton;
 class QStackedWidget;
 class QTableWidget;
 
-namespace cutee {
+namespace laurel {
 
 class Database;
 class TrendChart;
@@ -76,4 +76,4 @@ private:
     ScoreSummary m_lastSummary;
 };
 
-} // namespace cutee
+} // namespace laurel

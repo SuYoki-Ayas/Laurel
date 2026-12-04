@@ -13,7 +13,7 @@ class QQmlComponent;
 class QQuickWidget;
 class QStackedWidget;
 
-namespace cutee {
+namespace laurel {
 
 /// One plotted point of the trend chart: the exam date and the score rate as a
 /// percentage (0–100).
@@ -64,4 +64,4 @@ private:
     QString m_title;
 };
 
-} // namespace cutee
+} // namespace laurel

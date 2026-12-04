@@ -16,7 +16,7 @@
 #include <QSpinBox>
 #include <QVBoxLayout>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 QLineEdit *makePointsEdit(const QString &text, QWidget *parent)
@@ -278,4 +278,4 @@ ExamRecord ScoreDialog::record() const
     return m_record;
 }
 
-} // namespace cutee
+} // namespace laurel

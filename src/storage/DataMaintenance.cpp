@@ -16,7 +16,7 @@
 #include <QUuid>
 #include <QVariant>
 
-namespace cutee {
+namespace laurel {
 namespace maintenance {
 namespace {
 
@@ -53,7 +53,7 @@ void removeJournalFiles(const QString &databasePath)
     QFile::remove(databasePath + QStringLiteral("-shm"));
 }
 
-/// Copies `sourcePath` to `copyPath` and verifies that the copy is a CUTEE
+/// Copies `sourcePath` to `copyPath` and verifies that the copy is a laurel
 /// database. Returns the schema version found *before* any migration, so the
 /// caller can tell the user what it is importing.
 ///
@@ -77,7 +77,7 @@ Result<int> stageCopy(const QString &sourcePath, const QString &copyPath)
     if (QFileInfo::exists(sourceWal))
         QFile::copy(sourceWal, copyPath + QStringLiteral("-wal"));
 
-    Database staged(uniqueConnectionName(QStringLiteral("cutee_import")));
+    Database staged(uniqueConnectionName(QStringLiteral("laurel_import")));
     auto opened = staged.open(copyPath);
     if (!opened) {
         staged.close();
@@ -92,7 +92,7 @@ Result<int> stageCopy(const QString &sourcePath, const QString &copyPath)
         staged.close();
         removeJournalFiles(copyPath);
         QFile::remove(copyPath);
-        return Error(QStringLiteral("所选文件不是 CUTEE 数据库（缺少 schema_version 表）"),
+        return Error(QStringLiteral("所选文件不是 laurel 数据库（缺少 schema_version 表）"),
                      QStringLiteral("maintenance::stageCopy"));
     }
 
@@ -113,7 +113,7 @@ Result<int> stageCopy(const QString &sourcePath, const QString &copyPath)
         staged.close();
         removeJournalFiles(copyPath);
         QFile::remove(copyPath);
-        return Error(QStringLiteral("所选文件不是 CUTEE 数据库（缺少 %1 表）").arg(missing),
+        return Error(QStringLiteral("所选文件不是 laurel 数据库（缺少 %1 表）").arg(missing),
                      QStringLiteral("maintenance::stageCopy"));
     }
 
@@ -121,7 +121,7 @@ Result<int> stageCopy(const QString &sourcePath, const QString &copyPath)
         staged.close();
         removeJournalFiles(copyPath);
         QFile::remove(copyPath);
-        return Error(QStringLiteral("该文件来自更新版本的 CUTEE（schema v%1，本程序支持到 v%2）")
+        return Error(QStringLiteral("该文件来自更新版本的 laurel（schema v%1，本程序支持到 v%2）")
                          .arg(version)
                          .arg(targetSchemaVersion()),
                      QStringLiteral("maintenance::stageCopy"));
@@ -179,7 +179,7 @@ Result<QString> createBackup(Database &database, const QString &label)
                      QStringLiteral("maintenance::createBackup"));
 
     const QString stamp = QDateTime::currentDateTime().toString(QStringLiteral("yyyyMMdd-HHmmss"));
-    const QString name = QStringLiteral("cutee-%1-%2.db")
+    const QString name = QStringLiteral("laurel-%1-%2.db")
                              .arg(label.isEmpty() ? QStringLiteral("backup") : label, stamp);
     const QString path = QDir(directory).filePath(name);
 
@@ -196,7 +196,7 @@ Result<int> inspectDatabaseFile(const QString &path)
 {
     const QString directory = AppPaths::ensureDataDirectory();
     const QString copyPath = QDir(directory).filePath(
-        QStringLiteral("cutee-inspect-%1.db").arg(QUuid::createUuid().toString(QUuid::Id128)));
+        QStringLiteral("laurel-inspect-%1.db").arg(QUuid::createUuid().toString(QUuid::Id128)));
 
     auto version = stageCopy(path, copyPath);
     QFile::remove(copyPath);
@@ -215,7 +215,7 @@ Result<QString> importDatabaseFile(Database &database, const QString &sourcePath
 
     const QString directory = QFileInfo(livePath).absolutePath();
     const QString stagedPath = QDir(directory).filePath(
-        QStringLiteral("cutee-import-%1.db").arg(QUuid::createUuid().toString(QUuid::Id128)));
+        QStringLiteral("laurel-import-%1.db").arg(QUuid::createUuid().toString(QUuid::Id128)));
 
     auto staged = stageCopy(sourcePath, stagedPath);
     if (!staged) {
@@ -326,4 +326,4 @@ Result<void> resetAllData(Database &database)
 }
 
 } // namespace maintenance
-} // namespace cutee
+} // namespace laurel

@@ -9,7 +9,7 @@
 #include <QSqlQuery>
 #include <QVariant>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 Subject subjectFromQuery(const QSqlQuery &query)
@@ -272,4 +272,4 @@ Result<QVector<Subject>> SubjectRepository::listOfType(ExamType type) const
     return list(type, true);
 }
 
-} // namespace cutee
+} // namespace laurel

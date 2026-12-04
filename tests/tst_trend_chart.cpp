@@ -6,7 +6,7 @@
 #include "core/ScoreSummary.h"
 #include "ui/TrendChart.h"
 
-using namespace cutee;
+using namespace laurel;
 
 class TrendChartTest : public QObject
 {

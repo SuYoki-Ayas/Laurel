@@ -1,6 +1,6 @@
-# CUTEE · 单学生成绩管理
+# laurel · 单学生成绩管理
 
-CUTEE 是一个 **Windows 单机离线** 的 Qt Widgets 桌面工具，用于记录与分析 **一位学生** 的考试成绩。
+laurel 是一个 **Windows 单机离线** 的 Qt Widgets 桌面工具，用于记录与分析 **一位学生** 的考试成绩。
 
 - 全库只维护一个学生档案，年级由「入学年份 + 系统日期」自动推算，不需要手工维护。
 - 科目分 **OI 竞赛** 与 **文化课** 两类，支持排序与启用/停用；被成绩引用的科目只能停用。
@@ -13,7 +13,7 @@ CUTEE 是一个 **Windows 单机离线** 的 Qt Widgets 桌面工具，用于记
 **可靠性验证完成的操作系统：**
   - Windows11 24H2
 
-如果您在您的操作系统上验证了，请在 [**2**](https://github.com/SuYoki-Ayas/CUTEE/issues/2) 反馈。
+如果您在您的操作系统上验证了，请在 [**2**](https://github.com/SuYoki-Ayas/Laurel/issues/2) 反馈。
 
 开发约定、文件职责与架构说明见 [AGENTS.md](AGENTS.md)。
 
@@ -51,16 +51,16 @@ powershell -ExecutionPolicy Bypass -File scripts\package.ps1
 ```
 
 脚本构建 Release、用 `windeployqt` 收集 Qt 运行时（含 Qt Graphs 的 QML 模块与中文翻译），
-输出 `dist\CUTEE-<版本>-win64.zip`，解压即可运行，无需安装 Qt。
+输出 `dist\laurel-<版本>-win64.zip`，解压即可运行，无需安装 Qt。
 
 ## 数据目录
 
-默认 Qt `AppDataLocation`（`%APPDATA%\CUTEE\CUTEE`），可用环境变量 `CUTEE_DATA_DIR` 覆盖：
+默认 Qt `AppDataLocation`（`%APPDATA%\laurel\laurel`），可用环境变量 `LAUREL_DATA_DIR` 覆盖：
 
 | 文件 | 说明 |
 | --- | --- |
-| `cutee.db` | SQLite 数据库（WAL 模式） |
-| `logs/cutee.log` | 运行日志 |
+| `laurel.db` | SQLite 数据库（WAL 模式） |
+| `logs/laurel.log` | 运行日志 |
 | `backups/` | 「导入」「重置」前自动生成的快照，以及「导出数据库」的默认保存位置 |
 
 ## 测试

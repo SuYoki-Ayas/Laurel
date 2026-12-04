@@ -30,7 +30,7 @@
 #include <QVBoxLayout>
 #include <QtConcurrent>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 constexpr int kRateColumn = 4;
@@ -132,7 +132,7 @@ SummaryOutcome runSummary(const QString &databasePath, const DateRange &range)
 {
     SummaryOutcome outcome;
 
-    Database database(QStringLiteral("cutee_summary_%1")
+    Database database(QStringLiteral("laurel_summary_%1")
                           .arg(QUuid::createUuid().toString(QUuid::WithoutBraces)));
     auto opened = database.open(databasePath);
     if (!opened) {
@@ -451,4 +451,4 @@ void SummaryPage::exportCsv()
                                  .arg(QDir::toNativeSeparators(path)));
 }
 
-} // namespace cutee
+} // namespace laurel

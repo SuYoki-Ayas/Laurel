@@ -8,7 +8,7 @@ class QStackedWidget;
 class QTreeWidget;
 class QTreeWidgetItem;
 
-namespace cutee {
+namespace laurel {
 
 class Database;
 class SettingsRepository;
@@ -55,4 +55,4 @@ private:
     bool m_firstRunHintShown = false;
 };
 
-} // namespace cutee
+} // namespace laurel

@@ -8,7 +8,7 @@
 #include <QSqlQuery>
 #include <QVariant>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 constexpr char kSelectSql[] =
@@ -188,4 +188,4 @@ Result<QVector<ExamRecord>> ExamRecordRepository::listInRange(const QDate &from,
     return list(filter);
 }
 
-} // namespace cutee
+} // namespace laurel

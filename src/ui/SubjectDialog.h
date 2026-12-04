@@ -10,7 +10,7 @@ class QLineEdit;
 class QPlainTextEdit;
 class QSpinBox;
 
-namespace cutee {
+namespace laurel {
 
 /// Create/edit dialog for a subject. The type of an existing subject is frozen
 /// because exam records already depend on it.
@@ -34,4 +34,4 @@ private:
     QPlainTextEdit *m_note = nullptr;
 };
 
-} // namespace cutee
+} // namespace laurel

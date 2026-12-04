@@ -8,7 +8,7 @@ class QLabel;
 class QLineEdit;
 class QPushButton;
 
-namespace cutee {
+namespace laurel {
 
 class Database;
 class SettingsRepository;
@@ -69,4 +69,4 @@ private:
     bool m_canUndoLastSave = false;
 };
 
-} // namespace cutee
+} // namespace laurel

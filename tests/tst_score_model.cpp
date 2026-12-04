@@ -6,11 +6,11 @@
 
 namespace {
 
-cutee::ExamRecord makeRecord(qint64 id, cutee::ExamType type, qint64 subjectId,
+laurel::ExamRecord makeRecord(qint64 id, laurel::ExamType type, qint64 subjectId,
                              const QString &subjectName, const QString &title, const QDate &date,
                              qint64 score, qint64 fullScore, const QString &note = {})
 {
-    cutee::ExamRecord record;
+    laurel::ExamRecord record;
     record.id = id;
     record.examType = type;
     record.subjectId = subjectId;
@@ -32,39 +32,39 @@ class TestScoreTableModel : public QObject
 private slots:
     void exposesRowsColumnsAndHeaders()
     {
-        cutee::ScoreTableModel model;
+        laurel::ScoreTableModel model;
         model.setRecords({
-            makeRecord(1, cutee::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("第一轮"),
+            makeRecord(1, laurel::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("第一轮"),
                        QDate(2025, 9, 20), 8000, 10000),
         });
 
         QCOMPARE(model.rowCount(), 1);
-        QCOMPARE(model.columnCount(), static_cast<int>(cutee::ScoreTableModel::ColumnCount));
-        QCOMPARE(model.headerData(cutee::ScoreTableModel::DateColumn, Qt::Horizontal).toString(),
+        QCOMPARE(model.columnCount(), static_cast<int>(laurel::ScoreTableModel::ColumnCount));
+        QCOMPARE(model.headerData(laurel::ScoreTableModel::DateColumn, Qt::Horizontal).toString(),
                  QStringLiteral("日期"));
-        QCOMPARE(model.headerData(cutee::ScoreTableModel::RateColumn, Qt::Horizontal).toString(),
+        QCOMPARE(model.headerData(laurel::ScoreTableModel::RateColumn, Qt::Horizontal).toString(),
                  QStringLiteral("得分率"));
-        QCOMPARE(model.data(model.index(0, cutee::ScoreTableModel::ScoreColumn)).toString(),
+        QCOMPARE(model.data(model.index(0, laurel::ScoreTableModel::ScoreColumn)).toString(),
                  QStringLiteral("80"));
-        QCOMPARE(model.data(model.index(0, cutee::ScoreTableModel::RateColumn)).toString(),
+        QCOMPARE(model.data(model.index(0, laurel::ScoreTableModel::RateColumn)).toString(),
                  QStringLiteral("80.0%"));
     }
 
     void highlightsLowRateButNotHighRate()
     {
-        cutee::ScoreTableModel model;
+        laurel::ScoreTableModel model;
         model.setRecords({
-            makeRecord(1, cutee::ExamType::Academic, 1, QStringLiteral("数学"), QStringLiteral("期中"),
+            makeRecord(1, laurel::ExamType::Academic, 1, QStringLiteral("数学"), QStringLiteral("期中"),
                        QDate(2025, 11, 1), 5500, 10000),
-            makeRecord(2, cutee::ExamType::Academic, 1, QStringLiteral("数学"), QStringLiteral("期末"),
+            makeRecord(2, laurel::ExamType::Academic, 1, QStringLiteral("数学"), QStringLiteral("期末"),
                        QDate(2025, 12, 1), 6000, 10000),
-            makeRecord(3, cutee::ExamType::Academic, 1, QStringLiteral("数学"), QStringLiteral("月考"),
+            makeRecord(3, laurel::ExamType::Academic, 1, QStringLiteral("数学"), QStringLiteral("月考"),
                        QDate(2025, 10, 1), 12000, 10000),
         });
 
-        const QModelIndex low = model.index(0, cutee::ScoreTableModel::RateColumn);
-        const QModelIndex exact = model.index(1, cutee::ScoreTableModel::RateColumn);
-        const QModelIndex over = model.index(2, cutee::ScoreTableModel::RateColumn);
+        const QModelIndex low = model.index(0, laurel::ScoreTableModel::RateColumn);
+        const QModelIndex exact = model.index(1, laurel::ScoreTableModel::RateColumn);
+        const QModelIndex over = model.index(2, laurel::ScoreTableModel::RateColumn);
 
         QCOMPARE(low.data(Qt::ForegroundRole).value<QColor>(), QColor(QStringLiteral("#6E6420")));
         QCOMPARE(exact.data(Qt::ForegroundRole).value<QColor>(), QColor(QStringLiteral("#2F2C36")));
@@ -73,39 +73,39 @@ private slots:
 
     void exposesNumericSortValues()
     {
-        cutee::ScoreTableModel model;
+        laurel::ScoreTableModel model;
         model.setRecords({
-            makeRecord(1, cutee::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("第一轮"),
+            makeRecord(1, laurel::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("第一轮"),
                        QDate(2025, 9, 20), 15250, 40000),
         });
 
         const QModelIndex row = model.index(0, 0);
-        QCOMPARE(model.data(row, cutee::ScoreTableModel::SortValueRole).toDate(),
+        QCOMPARE(model.data(row, laurel::ScoreTableModel::SortValueRole).toDate(),
                  QDate(2025, 9, 20));
-        QCOMPARE(model.index(0, cutee::ScoreTableModel::ScoreColumn)
-                     .data(cutee::ScoreTableModel::SortValueRole)
+        QCOMPARE(model.index(0, laurel::ScoreTableModel::ScoreColumn)
+                     .data(laurel::ScoreTableModel::SortValueRole)
                      .toLongLong(),
                  qint64(15250));
-        QCOMPARE(model.data(row, cutee::ScoreTableModel::RecordIdRole).toLongLong(), qint64(1));
+        QCOMPARE(model.data(row, laurel::ScoreTableModel::RecordIdRole).toLongLong(), qint64(1));
     }
 
     void proxyFiltersByTypeSubjectKeywordAndDate()
     {
-        cutee::ScoreTableModel model;
+        laurel::ScoreTableModel model;
         model.setRecords({
-            makeRecord(1, cutee::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("CSP-J 第一轮"),
+            makeRecord(1, laurel::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("CSP-J 第一轮"),
                        QDate(2025, 9, 20), 8000, 10000),
-            makeRecord(2, cutee::ExamType::Oi, 11, QStringLiteral("NOIP"), QStringLiteral("NOIP 模拟"),
+            makeRecord(2, laurel::ExamType::Oi, 11, QStringLiteral("NOIP"), QStringLiteral("NOIP 模拟"),
                        QDate(2025, 10, 1), 20000, 40000, QStringLiteral("难度偏高")),
-            makeRecord(3, cutee::ExamType::Academic, 1, QStringLiteral("数学"), QStringLiteral("期中考试"),
+            makeRecord(3, laurel::ExamType::Academic, 1, QStringLiteral("数学"), QStringLiteral("期中考试"),
                        QDate(2025, 11, 5), 9000, 10000),
         });
 
-        cutee::ScoreFilterProxyModel proxy;
+        laurel::ScoreFilterProxyModel proxy;
         proxy.setSourceModel(&model);
         QCOMPARE(proxy.rowCount(), 3);
 
-        proxy.setExamType(cutee::ExamType::Oi);
+        proxy.setExamType(laurel::ExamType::Oi);
         QCOMPARE(proxy.rowCount(), 2);
 
         proxy.setExamType(std::nullopt);
@@ -122,7 +122,7 @@ private slots:
         proxy.setKeyword(QString());
         proxy.setDateRange(QDate(2025, 10, 1), QDate(2025, 10, 31));
         QCOMPARE(proxy.rowCount(), 1);
-        QCOMPARE(proxy.data(proxy.index(0, 0), cutee::ScoreTableModel::RecordIdRole).toLongLong(),
+        QCOMPARE(proxy.data(proxy.index(0, 0), laurel::ScoreTableModel::RecordIdRole).toLongLong(),
                  qint64(2));
 
         proxy.setDateRange(QDate(2025, 9, 20), QDate(2025, 9, 20));
@@ -132,40 +132,40 @@ private slots:
 
     void proxySortsByDateAndRate()
     {
-        cutee::ScoreTableModel model;
+        laurel::ScoreTableModel model;
         model.setRecords({
-            makeRecord(1, cutee::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("A"),
+            makeRecord(1, laurel::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("A"),
                        QDate(2025, 9, 20), 5000, 10000),
-            makeRecord(2, cutee::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("B"),
+            makeRecord(2, laurel::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("B"),
                        QDate(2025, 11, 20), 9000, 10000),
-            makeRecord(3, cutee::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("C"),
+            makeRecord(3, laurel::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("C"),
                        QDate(2025, 10, 20), 7000, 10000),
         });
 
-        cutee::ScoreFilterProxyModel proxy;
+        laurel::ScoreFilterProxyModel proxy;
         proxy.setSourceModel(&model);
 
-        proxy.sort(cutee::ScoreTableModel::DateColumn, Qt::DescendingOrder);
-        QCOMPARE(proxy.data(proxy.index(0, 0), cutee::ScoreTableModel::RecordIdRole).toLongLong(),
+        proxy.sort(laurel::ScoreTableModel::DateColumn, Qt::DescendingOrder);
+        QCOMPARE(proxy.data(proxy.index(0, 0), laurel::ScoreTableModel::RecordIdRole).toLongLong(),
                  qint64(2));
-        QCOMPARE(proxy.data(proxy.index(2, 0), cutee::ScoreTableModel::RecordIdRole).toLongLong(),
+        QCOMPARE(proxy.data(proxy.index(2, 0), laurel::ScoreTableModel::RecordIdRole).toLongLong(),
                  qint64(1));
 
-        proxy.sort(cutee::ScoreTableModel::RateColumn, Qt::AscendingOrder);
-        QCOMPARE(proxy.data(proxy.index(0, 0), cutee::ScoreTableModel::RecordIdRole).toLongLong(),
+        proxy.sort(laurel::ScoreTableModel::RateColumn, Qt::AscendingOrder);
+        QCOMPARE(proxy.data(proxy.index(0, 0), laurel::ScoreTableModel::RecordIdRole).toLongLong(),
                  qint64(1));
     }
 
     void resettingRecordsUpdatesRowCount()
     {
-        cutee::ScoreTableModel model;
+        laurel::ScoreTableModel model;
         model.setRecords({});
         QCOMPARE(model.rowCount(), 0);
 
         model.setRecords({
-            makeRecord(1, cutee::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("A"),
+            makeRecord(1, laurel::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("A"),
                        QDate(2025, 9, 20), 5000, 10000),
-            makeRecord(2, cutee::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("B"),
+            makeRecord(2, laurel::ExamType::Oi, 10, QStringLiteral("CSP-J"), QStringLiteral("B"),
                        QDate(2025, 9, 21), 6000, 10000),
         });
         QCOMPARE(model.rowCount(), 2);

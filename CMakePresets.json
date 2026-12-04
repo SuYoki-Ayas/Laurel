@@ -11,7 +11,7 @@
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_PREFIX_PATH": "$env{QTDIR}",
-        "CUTEE_BUILD_TESTS": "ON"
+        "LAUREL_BUILD_TESTS": "ON"
       },
       "condition": {
         "type": "equals",

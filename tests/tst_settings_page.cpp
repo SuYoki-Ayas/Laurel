@@ -8,7 +8,7 @@
 #include "storage/SettingsRepository.h"
 #include "ui/SettingsPage.h"
 
-using namespace cutee;
+using namespace laurel;
 
 namespace {
 

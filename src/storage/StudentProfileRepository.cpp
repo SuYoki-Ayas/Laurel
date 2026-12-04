@@ -8,7 +8,7 @@
 #include <QSqlQuery>
 #include <QVariant>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 StudentProfile profileFromQuery(const QSqlQuery &query)
@@ -82,4 +82,4 @@ Result<void> StudentProfileRepository::save(const StudentProfile &profile)
     return {};
 }
 
-} // namespace cutee
+} // namespace laurel

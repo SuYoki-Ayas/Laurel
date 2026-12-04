@@ -10,7 +10,7 @@
 
 #include "core/SchoolStage.h"
 
-namespace cutee {
+namespace laurel {
 
 /// The two score families. OI contests and academic subjects never mix in
 /// aggregates because their scales are not comparable.
@@ -74,4 +74,4 @@ struct ExamRecord
     QDateTime updatedAt;
 };
 
-} // namespace cutee
+} // namespace laurel

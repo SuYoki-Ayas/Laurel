@@ -5,7 +5,7 @@
 
 #include "ui/DangerConfirmDialog.h"
 
-using namespace cutee::ui;
+using namespace laurel::ui;
 
 namespace {
 

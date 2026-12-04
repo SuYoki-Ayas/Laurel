@@ -8,7 +8,7 @@
 
 #include <QDate>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 constexpr qint64 kMaxPointsHundredths = 99999 * scoreutil::kHundredthsPerPoint + 99;
@@ -219,4 +219,4 @@ QString ScoreService::summaryToCsv(const ScoreSummary &summary)
     return csvutil::toCsv(rows);
 }
 
-} // namespace cutee
+} // namespace laurel

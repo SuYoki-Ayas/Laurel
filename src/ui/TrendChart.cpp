@@ -29,7 +29,7 @@
 
 #include <algorithm>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 // Qt Graphs ships no C++ widget for 2D charts (only private QQuickItem based
@@ -363,4 +363,4 @@ void TrendChart::applyToChart()
     }
 }
 
-} // namespace cutee
+} // namespace laurel

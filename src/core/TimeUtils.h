@@ -3,7 +3,7 @@
 #include <QDateTime>
 #include <QString>
 
-namespace cutee::timeutil {
+namespace laurel::timeutil {
 
 /// All persisted timestamps are UTC ISO-8601 with a trailing Z.
 QString toIso(const QDateTime &dateTime);
@@ -16,4 +16,4 @@ QString formatLocal(const QDateTime &utc, const QString &format = QStringLiteral
 
 QString formatDuration(qint64 seconds);
 
-} // namespace cutee::timeutil
+} // namespace laurel::timeutil

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds a Release binary of CUTEE and packages it with all Qt runtime
+    Builds a Release binary of laurel and packages it with all Qt runtime
     dependencies into dist\.
 
 .DESCRIPTION
@@ -30,10 +30,10 @@ try {
         if (-not (Test-Path $tool)) { throw "Missing tool: $tool" }
     }
 
-    $versionMatch = Select-String -Path "$root\CMakeLists.txt" -Pattern 'project\(CUTEE VERSION ([0-9.]+)'
+    $versionMatch = Select-String -Path "$root\CMakeLists.txt" -Pattern 'project\(laurel VERSION ([0-9.]+)'
     $version = if ($versionMatch) { $versionMatch.Matches[0].Groups[1].Value } else { $null }
     if (-not $version) { throw 'Could not read the project version from CMakeLists.txt' }
-    Write-Host "CUTEE $version" -ForegroundColor Cyan
+    Write-Host "laurel $version" -ForegroundColor Cyan
 
     $env:PATH = "$MsvcDir\bin\HostX64\x64;$SdkDir\bin\$SdkVersion\x64;$NinjaDir;$QtDir\bin;$env:PATH"
     $env:INCLUDE = "$MsvcDir\include;$SdkDir\Include\$SdkVersion\ucrt;$SdkDir\Include\$SdkVersion\shared;$SdkDir\Include\$SdkVersion\um"
@@ -44,16 +44,16 @@ try {
         -DCMAKE_CXX_COMPILER="$($MsvcDir -replace '\\','/')/bin/HostX64/x64/cl.exe" `
         -DCMAKE_MAKE_PROGRAM="$($NinjaDir -replace '\\','/')/ninja.exe" `
         -DCMAKE_PREFIX_PATH="$($QtDir -replace '\\','/')" `
-        -DCUTEE_BUILD_TESTS=OFF
+        -DLAUREL_BUILD_TESTS=OFF
     if ($LASTEXITCODE -ne 0) { throw 'CMake configure failed' }
 
     cmake --build "$root\$BuildDir"
     if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 
-    $stage = Join-Path $root "dist\CUTEE-$version-win64"
+    $stage = Join-Path $root "dist\laurel-$version-win64"
     if (Test-Path $stage) { Remove-Item -Recurse -Force $stage }
     New-Item -ItemType Directory -Path $stage -Force | Out-Null
-    Copy-Item "$root\$BuildDir\CUTEE.exe" $stage
+    Copy-Item "$root\$BuildDir\laurel.exe" $stage
 
     # The trend chart's QML is embedded in the C++ source, so windeployqt cannot
     # discover the QtGraphs import by scanning the executable. Hand it a scratch
@@ -71,7 +71,7 @@ GraphsView {
 '@ | Set-Content -Path (Join-Path $qmlScan 'Scan.qml') -Encoding UTF8
 
     & "$QtDir\bin\windeployqt.exe" --release --no-system-d3d-compiler --no-opengl-sw `
-        --qmldir $qmlScan (Join-Path $stage 'CUTEE.exe')
+        --qmldir $qmlScan (Join-Path $stage 'laurel.exe')
     if ($LASTEXITCODE -ne 0) { throw 'windeployqt failed' }
 
     # windeployqt ships the merged qt_zh_CN.qm, but the app loads the module
@@ -88,7 +88,7 @@ GraphsView {
         }
     }
 
-    $zip = Join-Path $root "dist\CUTEE-$version-win64.zip"
+    $zip = Join-Path $root "dist\laurel-$version-win64.zip"
     if (Test-Path $zip) { Remove-Item -Force $zip }
     Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zip
     Write-Host "Packaged: $zip" -ForegroundColor Green

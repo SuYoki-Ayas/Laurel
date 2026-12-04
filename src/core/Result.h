@@ -5,7 +5,7 @@
 #include <optional>
 #include <utility>
 
-namespace cutee {
+namespace laurel {
 
 /// Lightweight error payload shared by every fallible core API.
 class Error
@@ -84,4 +84,4 @@ private:
     std::optional<Error> m_error;
 };
 
-} // namespace cutee
+} // namespace laurel

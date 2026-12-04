@@ -4,7 +4,7 @@
 
 #include "core/SchoolStage.h"
 
-using namespace cutee;
+using namespace laurel;
 
 /// The grade shown in the sidebar is derived, never stored: the entry stage and
 /// year are the only inputs, so a school-year rollover promotes the student

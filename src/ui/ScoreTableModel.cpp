@@ -5,7 +5,7 @@
 
 #include <QColor>
 
-namespace cutee {
+namespace laurel {
 namespace {
 
 const QStringList &headerLabels()
@@ -258,4 +258,4 @@ bool ScoreFilterProxyModel::filterAcceptsRow(int sourceRow, const QModelIndex &s
     return true;
 }
 
-} // namespace cutee
+} // namespace laurel

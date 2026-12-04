@@ -11,7 +11,7 @@
 #include <QSqlQuery>
 #include <QVariant>
 
-namespace cutee {
+namespace laurel {
 
 Database::Database(QString connectionName)
     : m_connectionName(std::move(connectionName))
@@ -57,7 +57,7 @@ Result<void> Database::open(const QString &filePath)
         }
     }
 
-    if (m_connectionName == QStringLiteral("cutee_main"))
+    if (m_connectionName == QStringLiteral("laurel_main"))
         qInfo().noquote() << QStringLiteral("数据库已打开：%1").arg(QDir::toNativeSeparators(filePath));
     else
         qDebug().noquote() << QStringLiteral("工作线程数据库已打开：%1")
@@ -182,4 +182,4 @@ Result<void> Database::writeVersion(QSqlDatabase &db, int version)
                        {version});
 }
 
-} // namespace cutee
+} // namespace laurel

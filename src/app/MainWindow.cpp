@@ -33,14 +33,14 @@
 #include <QVBoxLayout>
 #include <QVector>
 
-namespace cutee {
+namespace laurel {
 
 MainWindow::MainWindow(Database &database, SettingsRepository &settings, QWidget *parent)
     : QMainWindow(parent)
     , m_database(database)
     , m_settings(settings)
 {
-    setWindowTitle(QStringLiteral("CUTEE~ %1").arg(QStringLiteral(CUTEE_VERSION)));
+    setWindowTitle(QStringLiteral("laurel~ %1").arg(QStringLiteral(LAUREL_VERSION)));
     setMinimumSize(1024, 680);
     resize(1240, 800);
     buildUi();
@@ -123,7 +123,7 @@ QWidget *MainWindow::buildSidebar()
     layout->setContentsMargins(8, 18, 8, 12);
     layout->setSpacing(10);
 
-    auto *title = new QLabel(QStringLiteral("CUTEE"), sidebar);
+    auto *title = new QLabel(QStringLiteral("laurel"), sidebar);
     title->setObjectName(QStringLiteral("appTitle"));
     title->setContentsMargins(10, 4, 0, 0);
     layout->addWidget(title);
@@ -168,7 +168,7 @@ QWidget *MainWindow::buildSidebar()
     m_nav->setAnimated(false);
     layout->addWidget(m_nav, 1);
 
-    auto *version = new QLabel(QStringLiteral("版本 %1\nDeveloped by SuYoki-Ayas").arg(QStringLiteral(CUTEE_VERSION)),
+    auto *version = new QLabel(QStringLiteral("版本 %1\nDeveloped by SuYoki-Ayas").arg(QStringLiteral(LAUREL_VERSION)),
                                sidebar);
     version->setObjectName(QStringLiteral("sidebarMeta"));
     version->setContentsMargins(10, 0, 0, 0);
@@ -379,8 +379,8 @@ void MainWindow::showFirstRunHint()
     selectPage(QStringLiteral("profile"));
     QMessageBox::information(
         this, QStringLiteral("首次使用"),
-        QStringLiteral("欢迎使用 CUTEE~ 。\n\n"
-                       "CUTEE负责维护您的档案与成绩，请先在“学生档案”页填写并保存基本信息。"));
+        QStringLiteral("欢迎使用 laurel~ 。\n\n"
+                       "laurel负责维护您的档案与成绩，请先在“学生档案”页填写并保存基本信息。"));
 }
 
 void MainWindow::closeEvent(QCloseEvent *event)
@@ -390,4 +390,4 @@ void MainWindow::closeEvent(QCloseEvent *event)
     QMainWindow::closeEvent(event);
 }
 
-} // namespace cutee
+} // namespace laurel

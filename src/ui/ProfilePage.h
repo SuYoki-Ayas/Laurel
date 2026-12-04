@@ -11,7 +11,7 @@ class QLineEdit;
 class QPushButton;
 class QSpinBox;
 
-namespace cutee {
+namespace laurel {
 
 class Database;
 class StudentProfileRepository;
@@ -63,4 +63,4 @@ private:
     bool m_canUndoLastSave = false;
 };
 
-} // namespace cutee
+} // namespace laurel

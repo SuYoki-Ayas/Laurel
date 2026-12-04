@@ -6,7 +6,7 @@
 
 #include "core/Models.h"
 
-namespace cutee {
+namespace laurel {
 
 enum class TimeRangeKind {
     All,
@@ -68,4 +68,4 @@ struct ScoreSummary
 ScoreSummary buildScoreSummary(const QVector<ExamRecord> &records,
                                const QVector<Subject> &subjects, const DateRange &range = {});
 
-} // namespace cutee
+} // namespace laurel

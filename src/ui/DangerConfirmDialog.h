@@ -8,7 +8,7 @@ class QLabel;
 class QLineEdit;
 class QPushButton;
 
-namespace cutee::ui {
+namespace laurel::ui {
 
 /// Content of a destructive-operation confirmation. The user has to type
 /// `keyword` before the accept button enables, so a stray Enter or double click
@@ -49,4 +49,4 @@ private:
 /// and pressed the destructive button.
 bool confirmTyped(QWidget *parent, const DangerPrompt &prompt);
 
-} // namespace cutee::ui
+} // namespace laurel::ui

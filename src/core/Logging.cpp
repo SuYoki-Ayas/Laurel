@@ -12,7 +12,7 @@
 
 #include <cstdio>
 
-namespace cutee::logging {
+namespace laurel::logging {
 namespace {
 
 constexpr qint64 kMaxFileSize = 5 * 1024 * 1024;
@@ -100,7 +100,7 @@ void init()
 
     const QString directory = AppPaths::logDirectory();
     if (!QDir().mkpath(directory)) {
-        fprintf(stderr, "CUTEE: cannot create log directory %s\n", qPrintable(directory));
+        fprintf(stderr, "laurel: cannot create log directory %s\n", qPrintable(directory));
         return;
     }
 
@@ -109,14 +109,14 @@ void init()
     if (!g_file->open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text)) {
         delete g_file;
         g_file = nullptr;
-        fprintf(stderr, "CUTEE: cannot open log file %s\n", qPrintable(g_path));
+        fprintf(stderr, "laurel: cannot open log file %s\n", qPrintable(g_path));
         return;
     }
 
     g_previousHandler = qInstallMessageHandler(messageHandler);
 
-    const QString header = QStringLiteral("===== CUTEE %1 session start =====")
-                               .arg(QString::fromLatin1(CUTEE_VERSION));
+    const QString header = QStringLiteral("===== laurel %1 session start =====")
+                               .arg(QString::fromLatin1(LAUREL_VERSION));
     g_file->write(header.toUtf8());
     g_file->write("\n");
     g_file->write(QStringLiteral("data dir: %1\n").arg(AppPaths::dataDirectory()).toUtf8());
@@ -198,4 +198,4 @@ QStringList readTail(int maxLines)
     return incoming;
 }
 
-} // namespace cutee::logging
+} // namespace laurel::logging

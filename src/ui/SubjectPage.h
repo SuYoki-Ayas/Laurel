@@ -13,7 +13,7 @@ class QLabel;
 class QPushButton;
 class QTableWidget;
 
-namespace cutee {
+namespace laurel {
 
 class Database;
 class SubjectRepository;
@@ -52,4 +52,4 @@ private:
     QHash<qint64, int> m_referenceCounts;
 };
 
-} // namespace cutee
+} // namespace laurel

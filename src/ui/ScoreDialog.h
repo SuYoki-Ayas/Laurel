@@ -13,7 +13,7 @@ class QPlainTextEdit;
 class QPushButton;
 class QSpinBox;
 
-namespace cutee {
+namespace laurel {
 
 class ScoreDialog : public QDialog
 {
@@ -48,4 +48,4 @@ private:
     QLabel *m_error = nullptr;
 };
 
-} // namespace cutee
+} // namespace laurel

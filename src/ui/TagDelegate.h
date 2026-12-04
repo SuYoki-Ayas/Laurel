@@ -9,7 +9,7 @@
 #include <QStyledItemDelegate>
 #include <QStyleOptionViewItem>
 
-namespace cutee::ui {
+namespace laurel::ui {
 
 /// Draws short cell text as a rounded pill filled with the item's
 /// BackgroundRole colour, so categorical columns (exam type, enabled state)
@@ -59,4 +59,4 @@ public:
     }
 };
 
-} // namespace cutee::ui
+} // namespace laurel::ui

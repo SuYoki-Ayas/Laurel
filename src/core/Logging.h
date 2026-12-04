@@ -3,7 +3,7 @@
 #include <QString>
 #include <QStringList>
 
-namespace cutee::logging {
+namespace laurel::logging {
 
 enum class Level {
     Debug = 0,
@@ -27,4 +27,4 @@ QString logFilePath();
 /// Last `maxLines` entries of the log file (oldest first).
 QStringList readTail(int maxLines = 2000);
 
-} // namespace cutee::logging
+} // namespace laurel::logging

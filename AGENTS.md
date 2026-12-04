@@ -1,4 +1,4 @@
-# AGENTS.md · CUTEE 项目导览
+# AGENTS.md · laurel 项目导览
 
 面向在本仓库工作的开发者与 AI 代理：说明**每个文件负责什么**、改动时必须遵守的约定，以及常见需求的落点。
 
@@ -20,7 +20,7 @@ cmake --build --preset local-msvc
 ctest --preset local-msvc
 ```
 
-- 便携/测试数据目录：设置环境变量 `CUTEE_DATA_DIR`。
+- 便携/测试数据目录：设置环境变量 `LAUREL_DATA_DIR`。
 - **工具链组合：MSYS2 的 `cmake` / `ctest` / `ninja` + MSVC 的 `cl.exe`**，生成器为 Ninja。
   `cmake` / `ninja` 取自 `D:\MSYS2\ucrt64\bin`（`pacman -S mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja`），
   不再使用 Python 目录下的 pip 版 cmake。
@@ -59,7 +59,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 | 界面 | `src/ui`, `src/app` | core、service、storage（只通过其公开 API） |
 | 服务 | `src/service` | core、storage |
 | 存储 | `src/storage` | core |
-| 基础 | `src/core` | Qt Core/Gui（不含 Widgets/Sql，`README` 中 `cutee_core` 仅链接 Core+Sql） |
+| 基础 | `src/core` | Qt Core/Gui（不含 Widgets/Sql，`README` 中 `laurel_core` 仅链接 Core+Sql） |
 
 硬性规则：
 
@@ -82,7 +82,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 
 | 文件 | 职责 |
 | --- | --- |
-| `CMakeLists.txt` | 定义 `cutee_core`（基础层静态库）、`cutee_models`（表格模型，链 Gui）、`CUTEE` 可执行文件（`resources/cutee.qrc` + `AUTORCC ON`，链接 `Qt6::Graphs` + `Qt6::QuickWidgets`）、测试开关；MSVC 用 `/W4`，GCC 用 `-Wall -Wextra -Wpedantic`。 |
+| `CMakeLists.txt` | 定义 `laurel_core`（基础层静态库）、`laurel_models`（表格模型，链 Gui）、`laurel` 可执行文件（`resources/laurel.qrc` + `AUTORCC ON`，链接 `Qt6::Graphs` + `Qt6::QuickWidgets`）、测试开关；MSVC 用 `/W4`，GCC 用 `-Wall -Wextra -Wpedantic`。 |
 | `CMakePresets.json` | `windows-msvc`（Ninja + MSVC，输出 `build/`）配置/构建/测试预设；本机具体路径放在 gitignore 的 `CMakeUserPresets.json`（`local-msvc`）。 |
 | `README.md` | 面向用户的说明：功能、构建、数据目录、测试、许可证。 |
 | `AGENTS.md` | 本文件：文件职责索引 + 开发约定。 |
@@ -93,7 +93,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 
 | 文件 | 职责 |
 | --- | --- |
-| `resources/cutee.qrc` | Qt 资源清单，把样式表与图标编进可执行文件（需要目标开启 `AUTORCC`）。 |
+| `resources/laurel.qrc` | Qt 资源清单，把样式表与图标编进可执行文件（需要目标开启 `AUTORCC`）。 |
 | `resources/styles/app.qss` | **唯一的全局样式表**：基础控件、**浅色侧栏**（`#sidebar` / `#navTree` 及其 hover/selected 态、分组分支箭头、学生信息块 `#studentName` 粗体二级标题与 `#studentGrade` / `#studentGoal` 灰色小字）、页面标题、按钮角色、输入框、表格/表头/选中态、标签页（`QTabWidget`/`QTabBar`）、滚动条、分组框、状态栏、菜单、工具提示。文件头注释列出五色配色。 |
 | `resources/icons/chevron-down.svg` | 下拉框/日期框箭头、降序排序指示。描边 `#6A6573`。 |
 | `resources/icons/chevron-up.svg` | 微调框上箭头、升序排序指示。 |
@@ -119,7 +119,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 | `TimeUtils.h` / `TimeUtils.cpp` | 时间工具：UTC ISO-8601 ↔ `QDateTime`、本地时间格式化、当前时间。 |
 | `ScoreSummary.h` / `ScoreSummary.cpp` | 纯聚合逻辑：`DateRange`、`resolveTimeRange`（含“本学期”跨年规则）、`AggregateBucket`，`buildScoreSummary()` 按科目与类型分别统计（OI 与文化课不混算）。可独立单测。 |
 | `CsvExport.h` / `CsvExport.cpp` | RFC 4180 转义、行拼接，写文件时加 UTF-8 BOM（Excel 直接打开中文不乱码）。 |
-| `AppPaths.h` / `AppPaths.cpp` | 数据目录解析（支持 `CUTEE_DATA_DIR` 覆盖）、`cutee.db`、`logs/cutee.log`、`backups/` 路径。 |
+| `AppPaths.h` / `AppPaths.cpp` | 数据目录解析（支持 `LAUREL_DATA_DIR` 覆盖）、`laurel.db`、`logs/laurel.log`、`backups/` 路径。 |
 | `Logging.h` / `Logging.cpp` | 安装 Qt 消息处理器、写滚动日志文件、日志级别读写、读取日志尾部（日志页使用）。 |
 
 ### 3.5 `src/storage/` — SQLite 与迁移
@@ -127,7 +127,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 | 文件 | 职责 |
 | --- | --- |
 | `Database.h` / `Database.cpp` | 拥有一个命名连接：打开、PRAGMA（外键/WAL/同步/超时）、按版本顺序执行迁移（事务内，失败回滚）、查询当前 schema 版本。工作线程可创建自己的 `Database` 实例。 |
-| `DataMaintenance.h` / `DataMaintenance.cpp` | 数据维护：`exportSnapshot()`（`VACUUM INTO` 一致性快照）、`createBackup()`（写到 `backups/`）、`inspectDatabaseFile()`（校验是否 CUTEE 库并返回 schema 版本）、`importDatabaseFile()`（备份 → 关闭连接 → 替换文件 → 重开 → 迁移，失败自动还原）、`resetAllData()`（清空三张数据表并重置自增，保留 `settings` 与 schema）。**界面绝不直接操作 SQLite 文件**，一律走这里。 |
+| `DataMaintenance.h` / `DataMaintenance.cpp` | 数据维护：`exportSnapshot()`（`VACUUM INTO` 一致性快照）、`createBackup()`（写到 `backups/`）、`inspectDatabaseFile()`（校验是否 laurel 库并返回 schema 版本）、`importDatabaseFile()`（备份 → 关闭连接 → 替换文件 → 重开 → 迁移，失败自动还原）、`resetAllData()`（清空三张数据表并重置自增，保留 `settings` 与 schema）。**界面绝不直接操作 SQLite 文件**，一律走这里。 |
 | `Migrations.h` / `Migrations.cpp` | 迁移列表（v2 建表：`student_profile`、`subjects`、`exam_records`、`settings` 及索引；v3 给 `student_profile` 追加 `stage` / `enrollment_year`）与 `targetSchemaVersion()`。**旧版多学生表与旧数据迁移已移除**，新建库不会创建旧表。`student_no` / `school_class` 已停止读写，仅作为历史列保留。 |
 | `DbUtils.h` / `DbUtils.cpp` | `db::execute()`：把驱动错误转成 `Error`；错误文本小工具。 |
 | `SettingsRepository.h` / `SettingsRepository.cpp` | `settings` 键值表读写；`settings::kLogLevel`、`kLastPage`、`kWindowGeometry`、`kWindowState` 等键名常量。 |
@@ -149,7 +149,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 | `DangerConfirmDialog.h` / `DangerConfirmDialog.cpp` | 破坏性操作的**二级验证窗口**：`DangerPrompt{title, heading, bullets, keyword, acceptText, hint}` + `DangerConfirmDialog`（确认按钮在输入精确关键字前始终禁用；未匹配时 Enter 落在「取消」）+ 便捷函数 `confirmTyped()`。导入与重置必须用它。 |
 | `Palette.h` | 五色配色与文本/表面色的**唯一代码来源**（`#C4F2C8` 薄荷绿、`#E6DAF7` 淡紫、`#E7EBC3` 黄绿、`#D8DDF0` 蓝紫、`#EDD1D1` 淡粉，以及对应的深色文本、中性表面与浅色侧栏色 `kSidebar*`）；图表色 `kChartLine` / `kChartPoint` / `kChartTrack` / `kChartGrid` 也在这里。必须与 `app.qss` 保持一致。 |
 | `TagDelegate.h` | `QStyledItemDelegate`：把单元格文本画成圆角标签（背景取 `Qt::BackgroundRole`，文字取 `Qt::ForegroundRole`），用于科目的“类型/状态”列。 |
-| `ScoreTableModel.h` / `ScoreTableModel.cpp` | `ScoreTableModel`（10 列只读模型：展示、对齐、前景色、排序角色、搜索串、记录 id）+ `ScoreFilterProxyModel`（类型/科目/日期区间/关键字筛选，数值排序）。位于 `cutee_models` 静态库，可被测试直接链接。 |
+| `ScoreTableModel.h` / `ScoreTableModel.cpp` | `ScoreTableModel`（10 列只读模型：展示、对齐、前景色、排序角色、搜索串、记录 id）+ `ScoreFilterProxyModel`（类型/科目/日期区间/关键字筛选，数值排序）。位于 `laurel_models` 静态库，可被测试直接链接。 |
 | `ScorePage.h` / `ScorePage.cpp` | 成绩管理页：`QTableView` + model/proxy；类型/科目/日期/关键字筛选（关键字 180ms 防抖，只更新 proxy，不查库、不重建页面）；增删改、CSV 导出、两种空状态、行内得分率高亮；整表查询在 `QtConcurrent` 工作线程执行；「列」菜单显示/隐藏列并持久化到 `settings`。 |
 | `ScoreDialog.h` / `ScoreDialog.cpp` | 新增/编辑成绩对话框：科目随类型联动、停用科目仅对历史记录可见、字段就近校验（红框 + 内联错误）、得分高于满分时保存前确认。 |
 | `SubjectPage.h` / `SubjectPage.cpp` | 科目管理页：列表（彩色标签）、类型/停用筛选、增删改、排序移动、启用/停用、引用数统计、被引用科目禁用删除并提示。 |
@@ -164,7 +164,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 
 | 文件 | 职责 |
 | --- | --- |
-| `tests/CMakeLists.txt` | `cutee_add_test()` 帮助函数：`qt_add_executable` + 链接 `cutee_core`、`cutee_models`、`Qt6::Test`，设置 `QT_QPA_PLATFORM=offscreen` 与独立 `CUTEE_DATA_DIR`。 |
+| `tests/CMakeLists.txt` | `laurel_add_test()` 帮助函数：`qt_add_executable` + 链接 `laurel_core`、`laurel_models`、`Qt6::Test`，设置 `QT_QPA_PLATFORM=offscreen` 与独立 `LAUREL_DATA_DIR`。 |
 | `tst_database.cpp` | 迁移建表与幂等性（断言旧表不再被创建）、v3 新列存在、旧版本号 v1 库升级到当前 schema、v3 之前的档案行仍可读取（学年份为 0）、`settings` 往返、档案单行 upsert、外键约束。 |
 | `tst_school_stage.cpp` | 年级推算：学段存储串往返、学年起点（9 月 1 日）、学段内升级、跨学段升学（初中 3 → 高中 1、小学 6 → 初中 1）、满 12 年毕业、未填入学年份与未来年份的降级处理。 |
 | `tst_scores.cpp` | 科目 CRUD/重名保护/类型不可变/引用保护/排序/启用停用；成绩校验（满分 0、负分、类型不一致、停用科目、排名人数、超满分警告）、CRUD 与筛选；分数解析与 CSV 转义。 |
@@ -173,7 +173,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 | `tst_profile_page.cpp` | 档案页三态按钮：首次启动的建档按钮、无改动时灰色 `已保存` 且隐藏撤销、改动学段后浅绿 `保存修改` + `撤销更改`、保存后 `撤销修改` 回填保存前的值且不落库、撤销更改不写库、年级提示随学段变化、目标院校往返一致。注意 `QTest::keyClicks` 只支持 ASCII，中文输入用 `setText()`（同样触发 `textChanged`）。 |
 | `tst_settings_page.cpp` | 设置页三态按钮：默认灰色 `已保存` 且隐藏撤销、切换日志级别后浅绿 `保存设置` + `撤销更改`、保存后写库并切到 `撤销修改`、撤销修改回填上一级别但库中仍是新值、撤销更改不写库。 |
 | `tst_trend_chart.cpp` | 趋势图数据契约：每条记录生成一个数据点、按日期排序、无数据时切到空状态、切换科目只换数据不重建页面。 |
-| `tst_data_maintenance.cpp` | 数据维护：导出快照可独立打开且内容一致（并允许覆盖已有导出）、拒绝非 SQLite / 非 CUTEE / schema 过新的导入文件、导入后活动库为新数据且留下导入前备份、不残留 `cutee-import-*` 临时文件、拒绝导入正在使用的库、重置清空三表但保留 `settings` 与 schema。 |
+| `tst_data_maintenance.cpp` | 数据维护：导出快照可独立打开且内容一致（并允许覆盖已有导出）、拒绝非 SQLite / 非 laurel / schema 过新的导入文件、导入后活动库为新数据且留下导入前备份、不残留 `laurel-import-*` 临时文件、拒绝导入正在使用的库、重置清空三表但保留 `settings` 与 schema。 |
 | `tst_danger_dialog.cpp` | 二级验证窗口：确认按钮初始禁用、输入精确关键字后启用、首尾空格被忽略、错误关键字保持禁用、`isDefault` 随匹配状态在「取消」与确认按钮之间切换。 |
 
 ---
@@ -270,7 +270,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 - 不要在 Qt Graphs 趋势图之外引入 QML，也不要引入 WebEngine/Electron 或大型第三方 UI 库。
 - 不要在页面级 `QShortcut` 使用默认的 `Qt::WindowShortcut`，否则多个页面同名快捷键会冲突。
 - 不要在没有二次确认的情况下执行删除、停用等破坏性操作。
-- 不要在界面里用 `QFile::copy` / `QFile::remove` 直接替换 `cutee.db`，也不要自己拼 `VACUUM INTO`；导入、导出、重置一律走 `storage/DataMaintenance`。
+- 不要在界面里用 `QFile::copy` / `QFile::remove` 直接替换 `laurel.db`，也不要自己拼 `VACUUM INTO`；导入、导出、重置一律走 `storage/DataMaintenance`。
 - 不要在"导入/重置"这类整库级破坏性操作上用普通 `QMessageBox` 确认，必须用 `ui::confirmTyped()` 输入关键字。
 - 不要为 Linux/macOS 移植添加条件编译、跨平台抽象层或平台预设——短期只支持 Windows。
 

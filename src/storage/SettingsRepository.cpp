@@ -7,7 +7,7 @@
 #include <QSqlQuery>
 #include <QVariant>
 
-namespace cutee {
+namespace laurel {
 
 SettingsRepository::SettingsRepository(Database &database)
     : m_database(database)
@@ -44,4 +44,4 @@ Result<void> SettingsRepository::remove(const QString &key)
                        QStringLiteral("DELETE FROM settings WHERE key = ?"), {key});
 }
 
-} // namespace cutee
+} // namespace laurel
