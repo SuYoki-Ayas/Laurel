@@ -128,7 +128,7 @@ QWidget *MainWindow::buildSidebar()
     title->setContentsMargins(10, 4, 0, 0);
     layout->addWidget(title);
 
-    auto *subtitle = new QLabel(QStringLiteral("成绩管理和实用工具"), sidebar);
+    auto *subtitle = new QLabel(QStringLiteral("Record every record."), sidebar);
     subtitle->setObjectName(QStringLiteral("appSubtitle"));
     subtitle->setContentsMargins(10, 0, 0, 6);
     layout->addWidget(subtitle);
