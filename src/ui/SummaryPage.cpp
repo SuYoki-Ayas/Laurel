@@ -296,6 +296,9 @@ QWidget *SummaryPage::buildContent()
 
     m_trend = new TrendChart(tabs);
     tabs->addTab(m_trend, QStringLiteral("成绩趋势"));
+    // Build the RHI-backed view before the window is shown, otherwise Qt
+    // recreates the main window the first time this tab is opened.
+    m_trend->preload();
 
     m_content->addWidget(tabs);
     return m_content;

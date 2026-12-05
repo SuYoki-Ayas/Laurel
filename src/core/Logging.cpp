@@ -56,7 +56,7 @@ void rotateIfNeeded()
         }
     }
     QFile::rename(g_path, g_path + QStringLiteral(".1"));
-    g_file->open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text);
+    (void)g_file->open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text);
 }
 
 void messageHandler(QtMsgType type, const QMessageLogContext &context, const QString &message)

@@ -1,5 +1,6 @@
 #include "ui/TrendChart.h"
 
+#include "core/ChartAxis.h"
 #include "core/ScoreSummary.h"
 #include "core/ScoreValue.h"
 #include "ui/Palette.h"
@@ -7,6 +8,7 @@
 
 #include <QComboBox>
 #include <QDateTime>
+#include <QElapsedTimer>
 #include <QFont>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -15,11 +17,14 @@
 #include <QQmlEngine>
 #include <QQuickItem>
 #include <QQuickWidget>
+#include <QPushButton>
+#include <QScopedValueRollback>
 #include <QStackedWidget>
 #include <QTime>
 #include <QUrl>
 #include <QVBoxLayout>
 #include <QVariantMap>
+#include <QWindow>
 
 #include <QtGraphs/QDateTimeAxis>
 #include <QtGraphs/QLineSeries>
@@ -39,64 +44,93 @@ const char *const kTrendChartQml = R"QML(
 import QtQuick
 import QtGraphs
 
-GraphsView {
-    id: view
-    anchors.fill: parent
-    marginTop: 14
-    marginBottom: 6
-    marginLeft: 6
-    marginRight: 14
+Item {
+    id: chartRoot
+    property var dateLabels: []
 
-    theme: GraphsTheme {
-        colorScheme: GraphsTheme.ColorScheme.Light
-        theme: GraphsTheme.Theme.UserDefined
-        backgroundColor: chartColors.surface
-        backgroundVisible: true
-        plotAreaBackgroundVisible: false
-        labelTextColor: chartColors.text
-        labelBackgroundVisible: false
-        labelBorderVisible: false
-        grid.mainColor: chartColors.grid
-        grid.subColor: "transparent"
-        axisX.mainColor: chartColors.border
-        axisY.mainColor: chartColors.border
+    GraphsView {
+        id: view
+        anchors.fill: parent
+        marginTop: 14
+        marginBottom: 22
+        marginLeft: 6
+        marginRight: 14
+
+        theme: GraphsTheme {
+            colorScheme: GraphsTheme.ColorScheme.Light
+            theme: GraphsTheme.Theme.UserDefined
+            backgroundColor: chartColors.surface
+            backgroundVisible: true
+            plotAreaBackgroundVisible: false
+            labelTextColor: chartColors.text
+            labelBackgroundVisible: false
+            labelBorderVisible: false
+            grid.mainColor: chartColors.grid
+            grid.subColor: "transparent"
+            axisX.mainColor: chartColors.border
+            axisY.mainColor: chartColors.border
+        }
+
+        axisX: DateTimeAxis {
+            objectName: "trendAxisX"
+            labelFormat: "MM-dd"
+            labelsVisible: false
+        }
+
+        axisY: ValueAxis {
+            objectName: "trendAxisY"
+            min: 0
+            max: 100
+            tickInterval: 20
+            labelDecimals: 0
+        }
+
+        LineSeries {
+            objectName: "trendLine"
+            width: 2
+            axisX: view.axisX
+            axisY: view.axisY
+        }
+
+        ScatterSeries {
+            objectName: "trendDots"
+            axisX: view.axisX
+            axisY: view.axisY
+            pointDelegate: Rectangle {
+                width: 9
+                height: 9
+                radius: 4.5
+                color: chartColors.point
+                border.width: 1
+                border.color: chartColors.line
+            }
+        }
     }
 
-    axisX: DateTimeAxis {
-        objectName: "trendAxisX"
-        labelFormat: "MM-dd"
-    }
-
-    axisY: ValueAxis {
-        objectName: "trendAxisY"
-        min: 0
-        max: 100
-        tickInterval: 20
-        labelDecimals: 0
-    }
-
-    LineSeries {
-        objectName: "trendLine"
-        width: 2
-        axisX: view.axisX
-        axisY: view.axisY
-    }
-
-    ScatterSeries {
-        objectName: "trendDots"
-        axisX: view.axisX
-        axisY: view.axisY
-        pointDelegate: Rectangle {
-            width: 9
-            height: 9
-            radius: 4.5
-            color: chartColors.point
-            border.width: 1
-            border.color: chartColors.line
+    // One date label per data point, drawn under its own x position so the
+    // automatic axis ticks (which repeat the same date) never show up.
+    Repeater {
+        model: chartRoot.dateLabels
+        delegate: Text {
+            text: modelData.label
+            color: chartColors.text
+            font.pixelSize: 11
+            x: {
+                const center = view.plotArea.x + modelData.pos * view.plotArea.width;
+                return Math.max(0, Math.min(chartRoot.width - width, center - width / 2));
+            }
+            y: view.plotArea.y + view.plotArea.height + 4
         }
     }
 }
 )QML";
+
+QString nativeHandleText(QWidget *widget)
+{
+    QWindow *handle = widget ? widget->windowHandle() : nullptr;
+    return handle ? QStringLiteral("0x%1").arg(static_cast<qulonglong>(handle->winId()), 0, 16)
+                  : QStringLiteral("none");
+}
 
 } // namespace
 
@@ -153,6 +187,11 @@ TrendChart::TrendChart(QWidget *parent)
     m_emptyHint = ui::makePageDescription(QString(), empty);
     m_emptyHint->setAlignment(Qt::AlignCenter);
     emptyLayout->addWidget(m_emptyHint);
+
+    m_retry = ui::makeButton(QStringLiteral("重试加载图表"), empty);
+    m_retry->setObjectName(QStringLiteral("trendRetry"));
+    m_retry->hide();
+    emptyLayout->addWidget(m_retry, 0, Qt::AlignHCenter);
     emptyLayout->addStretch(1);
     m_stack->addWidget(empty);
 
@@ -160,6 +199,7 @@ TrendChart::TrendChart(QWidget *parent)
 
     connect(m_subject, QOverload<int>::of(&QComboBox::currentIndexChanged), this,
             [this] { updateChart(); });
+    connect(m_retry, &QPushButton::clicked, this, &TrendChart::retryChartLoad);
 
     clear();
 }
@@ -176,7 +216,35 @@ void TrendChart::clear()
     m_chartTitle->clear();
     if (m_view)
         applyToChart();
+    if (m_loadFailed) {
+        showLoadFailure();
+        return;
+    }
     m_emptyHint->setText(QStringLiteral("当前时间范围内没有可绘制的成绩。"));
+    m_stack->setCurrentIndex(1);
+}
+
+void TrendChart::retryChartLoad()
+{
+    if (!m_loadFailed)
+        return;
+
+    m_loadFailed = false;
+    m_retry->hide();
+    ensureChartLoaded();
+    if (m_loadFailed) {
+        showLoadFailure();
+        return;
+    }
+    updateChart();
+}
+
+void TrendChart::showLoadFailure()
+{
+    m_chartTitle->clear();
+    m_emptyHint->setText(QStringLiteral(
+        "图表组件加载失败，暂时无法绘制趋势。\n可点击下方按钮重试；若仍失败，请查看日志了解详情。"));
+    m_retry->show();
     m_stack->setCurrentIndex(1);
 }
 
@@ -187,6 +255,11 @@ void TrendChart::setData(const QVector<ExamRecord> &records,
     m_subjects = subjects;
     updateSubjectChoices();
     updateChart();
+}
+
+void TrendChart::preload()
+{
+    ensureChartLoaded();
 }
 
 void TrendChart::showEvent(QShowEvent *event)
@@ -213,6 +286,11 @@ void TrendChart::updateChart()
 {
     m_points.clear();
     m_title.clear();
+
+    if (m_loadFailed) {
+        showLoadFailure();
+        return;
+    }
 
     if (m_subject->currentIndex() < 0) {
         m_chartTitle->clear();
@@ -275,8 +353,15 @@ void TrendChart::updateChart()
 
 void TrendChart::ensureChartLoaded()
 {
-    if (m_view || !m_chartArea)
+    // Loading re-enters this function: adding the QQuickWidget to a shown
+    // window makes Qt recreate that window, which delivers a nested showEvent
+    // before m_view is assigned. Bail out instead of building the scene twice.
+    if (m_view || m_loading || m_loadFailed || !m_chartArea)
         return;
+
+    QScopedValueRollback<bool> loading(m_loading, true);
+    QElapsedTimer timer;
+    timer.start();
 
     m_view = new QQuickWidget(m_chartArea);
     m_view->setObjectName(QStringLiteral("trendGraphsView"));
@@ -293,8 +378,11 @@ void TrendChart::ensureChartLoaded()
     colors.insert(QStringLiteral("point"), palette::color(palette::kChartPoint));
     m_view->rootContext()->setContextProperty(QStringLiteral("chartColors"), colors);
 
+    // A stable base URL keeps QtGraphs' module resolution independent of the
+    // implicit empty-URL behaviour.
+    const QUrl baseUrl(QStringLiteral("qrc:/qml/TrendChart.qml"));
     QQmlComponent *component = new QQmlComponent(m_view->engine(), m_view);
-    component->setData(QByteArray(kTrendChartQml), QUrl());
+    component->setData(QByteArray(kTrendChartQml), baseUrl);
     QObject *rootObject = component->isReady() ? component->create(m_view->rootContext()) : nullptr;
     if (!rootObject) {
         qWarning("TrendChart: Qt Graphs view could not be created: %s%s",
@@ -304,13 +392,22 @@ void TrendChart::ensureChartLoaded()
                                 : QStringLiteral(" / ")
                                       + component->errors().first().toString()));
         delete component;
-        delete m_view;
+        m_view->hide();
+        m_view->deleteLater();
         m_view = nullptr;
+        m_loadFailed = true;
+        showLoadFailure();
         return;
     }
     m_component = component;
-    m_view->setContent(QUrl(), m_component, rootObject);
+    m_view->setContent(baseUrl, m_component, rootObject);
     applyToChart();
+    m_retry->hide();
+
+    qInfo().noquote()
+        << QStringLiteral("[汇总渲染] QtGraphs 视图已创建：HWND=%1，耗时 %2 ms")
+               .arg(nativeHandleText(this))
+               .arg(timer.elapsed());
 }
 
 void TrendChart::applyToChart()
@@ -336,14 +433,18 @@ void TrendChart::applyToChart()
             line->clear();
         if (dots)
             dots->clear();
+        root->setProperty("dateLabels", QVariantList());
         return;
     }
 
     QList<QPointF> plot;
     plot.reserve(m_points.size());
+    QVector<QDate> examDates;
+    examDates.reserve(m_points.size());
     for (const TrendPoint &point : m_points) {
         const qreal x = QDateTime(point.date, QTime(12, 0)).toMSecsSinceEpoch();
         plot.append(QPointF(x, point.ratePercent));
+        examDates.append(point.date);
     }
 
     if (line)
@@ -351,16 +452,27 @@ void TrendChart::applyToChart()
     if (dots)
         dots->replace(plot);
 
-    const QDate firstDate = m_points.first().date;
-    const QDate lastDate = m_points.last().date;
+    const chartaxis::DateAxis dateAxis = chartaxis::buildDateAxis(examDates);
+    const QDateTime minTime(dateAxis.first, QTime(0, 0));
+    const QDateTime maxTime(dateAxis.last.addDays(1), QTime(0, 0));
     if (axisX) {
-        axisX->setMin(QDateTime(firstDate, QTime(0, 0)));
-        axisX->setMax(QDateTime(lastDate.addDays(1), QTime(0, 0)));
+        axisX->setMin(minTime);
+        axisX->setMax(maxTime);
     }
     if (axisY) {
         axisY->setMin(0.0);
         axisY->setMax(100.0);
     }
+
+    QVariantList dateLabels;
+    dateLabels.reserve(dateAxis.labels.size());
+    for (const chartaxis::DateLabel &label : dateAxis.labels) {
+        QVariantMap entry;
+        entry.insert(QStringLiteral("pos"), label.pos);
+        entry.insert(QStringLiteral("label"), label.text);
+        dateLabels.append(entry);
+    }
+    root->setProperty("dateLabels", dateLabels);
 }
 
 } // namespace laurel

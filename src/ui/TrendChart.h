@@ -11,6 +11,7 @@ class QComboBox;
 class QLabel;
 class QQmlComponent;
 class QQuickWidget;
+class QPushButton;
 class QStackedWidget;
 
 namespace laurel {
@@ -33,6 +34,13 @@ class TrendChart : public QWidget
 public:
     explicit TrendChart(QWidget *parent = nullptr);
 
+    /// Builds the QQuickWidget and its QML scene and pushes the current data,
+    /// without changing visibility. Must run on the GUI thread before the
+    /// top-level window is shown: creating the RHI-backed view in an already
+    /// shown window makes Qt destroy and recreate the native window, which the
+    /// user sees as the window disappearing and reappearing.
+    void preload();
+
     void setData(const QVector<ExamRecord> &records, const QVector<SubjectAggregate> &subjects);
     void clear();
 
@@ -48,6 +56,8 @@ private:
     void updateChart();
     void ensureChartLoaded();
     void applyToChart();
+    void showLoadFailure();
+    void retryChartLoad();
 
     QComboBox *m_subject = nullptr;
     QStackedWidget *m_stack = nullptr;
@@ -57,6 +67,9 @@ private:
     QQuickWidget *m_view = nullptr;
     QQmlComponent *m_component = nullptr;
     QLabel *m_emptyHint = nullptr;
+    QPushButton *m_retry = nullptr;
+    bool m_loading = false;
+    bool m_loadFailed = false;
 
     QVector<ExamRecord> m_records;
     QVector<SubjectAggregate> m_subjects;

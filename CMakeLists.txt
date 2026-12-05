@@ -24,6 +24,8 @@ set(LAUREL_CORE_SOURCES
     src/core/Result.h
     src/core/CsvExport.h
     src/core/CsvExport.cpp
+    src/core/ChartAxis.h
+    src/core/ChartAxis.cpp
     src/core/ScoreSummary.h
     src/core/ScoreSummary.cpp
     src/core/ScoreValue.h

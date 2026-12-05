@@ -14,7 +14,10 @@
 ## 1. 构建 · 运行 · 测试
 
 ```powershell
-# 本机一条命令搞定（机器路径写在 gitignore 的 CMakeUserPresets.json）
+# 推荐：自动补上缺失的头文件依赖判断，并可选跑测试
+powershell -NoProfile -File tools\build.ps1 -Test
+
+# 等价的手工流程（机器路径写在 gitignore 的 CMakeUserPresets.json）
 cmake --preset local-msvc
 cmake --build --preset local-msvc
 ctest --preset local-msvc
@@ -32,6 +35,15 @@ ctest --preset local-msvc
 - **Qt 版本随安装变化**：当前是 `D:\Qt\6.11.3\msvc2022_64`（已无 MinGW kit），且 **未安装 Qt Charts**；
   趋势图使用 Qt Graphs（`Qt6::Graphs` + `Qt6::QuickWidgets`）。`local-msvc` 的 test preset 已把 Qt 的 `bin` 前置到 `PATH`。
 - 提交前必须保证：可构建（无警告）、`ctest` 全绿。
+- **本机 MSVC 是中文版，Ninja 记不到头文件依赖**：`cl.exe` 的 `/showIncludes` 输出是中文
+  （`注意: 包含文件:`），Ninja 只识别英文前缀，`ninja -t deps` 里 `.obj` 的 `#deps` 为 0。
+  后果是**改完 `.h` 后增量构建可能继续链接旧 `.obj`**（曾出现类布局不一致导致 `tst_trend_chart` 在
+  `currentPoints()` 处访问越界）。`VSLANG=1033` 无效（本机没装英文语言资源），
+  `CMAKE_CL_SHOWINCLUDES_PREFIX` 虽然在 `rules.ninja` 里会生成，但被 CMake 的编码转换写成乱码，
+  同样匹配不上，均未保留。
+  **这就是 `tools/build.ps1` 存在的原因**：它比较 `src/`、`tests/` 下最新的 `.h` 与 `build/` 下最新的
+  `.obj`，只要有头文件更新就自动 `--clean-first`。手工构建时等价做法是
+  `cmake --build --preset local-msvc --clean-first`（或删除 `build/`）再 `ctest`。
 
 ---
 
@@ -44,10 +56,19 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
   （`GraphsView` + `DateTimeAxis` + `ValueAxis` + `LineSeries` + `ScatterSeries`，各自带 `objectName`）。
 - **数据与坐标范围由 C++ 推送**：`applyToChart()` 通过 `findChild` 拿到 `QDateTimeAxis`/`QValueAxis`/`QXYSeries`，
   调用 `setMin`/`setMax`/`replace()`。不要在 QML 里挂数据绑定。
-- **组件懒加载**：`QQuickWidget` 在 `showEvent` 里才创建，所以 `QT_QPA_PLATFORM=offscreen` 的单测不会碰到
-  QML/RHI；测试改用 `TrendChart::currentPoints()` / `currentTitle()` 校验数据契约。
-- QQmlComponent 必须以 `QUrl()`（空 URL）调用 `setData`；传自定义 scheme（如 `inmemory:/x.qml`）会被当成远程资源
-  异步加载，`isReady()` 返回 false。
+- **横轴日期只标在数据点上**：`DateTimeAxis` 的自动刻度会在同一日期重复出多个 `11-09`，所以 QML 里
+  `labelsVisible: false`，改由根 `Item` 上的 `Repeater` 用 C++ 推送的 `dateLabels`（`{pos: 0–1 相对位置,
+  label: "MM-dd"}`，`applyToChart()` 里 `root->setProperty("dateLabels", …)`）在 `view.plotArea` 上定位绘制。
+  位置与去重由 `core/ChartAxis::buildDateAxis()` 计算（同日多场考试只出一条），改了要同步跑 `tst_chart_axis`；
+  `marginBottom` 因此留了 22px 给这排标签。
+- **窗口显示前预建（`preload()`）**：`SummaryPage` 构造末尾调用 `m_trend->preload()`，在 `window.show()` 之前建好
+  `QQuickWidget` 与 QML 场景。**不要**改回"首次 `showEvent` 才创建"：往已显示的顶层窗口里加 `QQuickWidget` 会让 Qt
+  切换 backing store 到 `QSurface::Direct3DSurface`（D3D11）并销毁重建原生窗口，用户看到主窗口消失再出现；而且重建会
+  在 `new QQuickWidget` 内再发一次 `showEvent`，`ensureChartLoaded()` 用 `m_loading` 挡住这种重入，否则会建两份。
+  `TrendChart` 构造函数里**不要**建视图：`QT_QPA_PLATFORM=offscreen` 的单测只构造控件、不调用 `preload()`，
+  所以仍然不碰 QML/RHI；测试改用 `TrendChart::currentPoints()` / `currentTitle()` 校验数据契约。
+- QQmlComponent 用固定基址（`QUrl("qrc:/qml/TrendChart.qml")`）调用 `setData`/`setContent`；空 URL 依赖隐式行为，
+  而自定义 scheme（如 `inmemory:/x.qml`）会被当成远程资源异步加载，`isReady()` 返回 false。
 - `QQuickWidget` 里 `QWidget::grab()` 会出现重影，验证渲染请用 `grabFramebuffer()`。
 
 ---
@@ -89,6 +110,12 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 | `.gitignore` | 忽略构建树（`build/`、`build-*/`）、IDE 状态、`*.log`、`CMakeUserPresets.json`。 |
 | `.gitattributes` | 统一换行符处理。 |
 
+### 3.1.1 `tools/` — 构建脚本
+
+| 文件 | 职责 |
+| --- | --- |
+| `tools/build.ps1` | `-Test` / `-Clean` / `-Preset`：配置 + 构建 +（可选）`ctest`。因为本机 Ninja 记不到头文件依赖，脚本在发现 `src`/`tests` 下的 `.h` 比任何 `.obj` 新时自动 `--clean-first`，避免链接旧目标文件。**改了头文件后请用它（或手工 `--clean-first`）。** |
+
 ### 3.2 `resources/`
 
 | 文件 | 职责 |
@@ -119,6 +146,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 | `TimeUtils.h` / `TimeUtils.cpp` | 时间工具：UTC ISO-8601 ↔ `QDateTime`、本地时间格式化、当前时间。 |
 | `ScoreSummary.h` / `ScoreSummary.cpp` | 纯聚合逻辑：`DateRange`、`resolveTimeRange`（含“本学期”跨年规则）、`AggregateBucket`，`buildScoreSummary()` 按科目与类型分别统计（OI 与文化课不混算）。可独立单测。 |
 | `CsvExport.h` / `CsvExport.cpp` | RFC 4180 转义、行拼接，写文件时加 UTF-8 BOM（Excel 直接打开中文不乱码）。 |
+| `ChartAxis.h` / `ChartAxis.cpp` | 趋势图横轴标签的纯计算：`buildDateAxis()` 按**去重后的考试日期**生成 `{pos: 0–1, "MM-dd"}` 与轴范围（最早日期 00:00 → 最晚日期 +1 天 00:00，数据点取当天 12:00），保证每个数据点只出一个日期。可独立单测。 |
 | `AppPaths.h` / `AppPaths.cpp` | 数据目录解析（支持 `LAUREL_DATA_DIR` 覆盖）、`laurel.db`、`logs/laurel.log`、`backups/` 路径。 |
 | `Logging.h` / `Logging.cpp` | 安装 Qt 消息处理器、写滚动日志文件、日志级别读写、读取日志尾部（日志页使用）。 |
 
@@ -155,7 +183,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 | `SubjectPage.h` / `SubjectPage.cpp` | 科目管理页：列表（彩色标签）、类型/停用筛选、增删改、排序移动、启用/停用、引用数统计、被引用科目禁用删除并提示。 |
 | `SubjectDialog.h` / `SubjectDialog.cpp` | 新增/编辑科目对话框：名称、类型（仅新建可选）、排序、启用、备注；类型创建后不可改的提示。 |
 | `SummaryPage.h` / `SummaryPage.cpp` | 成绩汇总页：时间范围筛选（全部/本学期/自定义）；页内 `QTabWidget` 分「汇总表」「成绩趋势」；统计在 `QtConcurrent` 工作线程执行（独立数据库连接），`QFutureWatcher` 回主线程；按科目与按类型两张表；平均得分率自绘条形（`RateBarDelegate`）；区分“无任何成绩”和“所选范围无成绩”；导出汇总 CSV。 |
-| `TrendChart.h` / `TrendChart.cpp` | Qt Graphs 成绩趋势：科目下拉 + `QQuickWidget` 承载 QML `GraphsView`（`DateTimeAxis` + `ValueAxis` + `LineSeries` + `ScatterSeries`，横轴日期、纵轴 0–100% 得分率）；数据由汇总线程一次取回，切换科目不查库；无数据时显示空状态。 |
+| `TrendChart.h` / `TrendChart.cpp` | Qt Graphs 成绩趋势：科目下拉 + `QQuickWidget` 承载 QML（根为 `Item`，内含 `GraphsView`：`DateTimeAxis` + `ValueAxis` + `LineSeries` + `ScatterSeries`，横轴日期、纵轴 0–100% 得分率；横轴刻度标签隐藏，日期由 `dateLabels` 只画在每个数据点下方）；`preload()` 供 `SummaryPage` 在窗口显示前预建视图（见第 1.1 节），`showEvent` 里的创建是幂等的兜底；`ensureChartLoaded()` 用 `m_loading` 防重入、`m_loadFailed` 防重复编译，创建失败时 `deleteLater()` 并把空状态切成“图表组件加载失败 + 重试加载图表”按钮；数据由汇总线程一次取回，切换科目不查库；无数据时显示空状态。 |
 | `ProfilePage.h` / `ProfilePage.cpp` | 学生档案页：唯一档案的表单（姓名必填、所在学段 `profileStage`、入学年份 `profileEnrollmentYear` 微调框、目标院校 `profileGoal` 单行输入）；表单下方 `profileGradeHint` 用 `resolveGrade()` 实时显示推算年级；三态操作按钮——内容与库一致时显示灰色 `已保存`（禁用、隐藏撤销）、有改动时显示浅绿 `保存修改` + `撤销更改`、刚保存后显示灰色 `已保存` + `撤销修改`（回填保存前的值，需再次保存才落库）；首次引导横幅、就地校验、创建/更新时间提示。用 `textChanged` / `currentIndexChanged` / `valueChanged` + `m_updatingForm` 判断脏状态，保证中文输入法提交也能触发。 |
 | `SettingsPage.h` / `SettingsPage.cpp` | 设置页：数据目录/数据库/日志文件路径与打开按钮、日志级别保存（复用档案页的保存按钮三态约定）、**数据备份与恢复**（导出/导入 `.db`、重置数据，导入与重置走 `DangerConfirmDialog` 二级验证并自动备份）、关于与备份说明（含 schema 版本）。数据变更后发 `dataReplaced()`，由 `MainWindow` 刷新所有页面。 |
 | `LogPage.h` / `LogPage.cpp` | 日志页：只读等宽文本、手动刷新、可选 2 秒自动刷新（离开页面即停止）、打开日志目录。 |
@@ -169,6 +197,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 | `tst_school_stage.cpp` | 年级推算：学段存储串往返、学年起点（9 月 1 日）、学段内升级、跨学段升学（初中 3 → 高中 1、小学 6 → 初中 1）、满 12 年毕业、未填入学年份与未来年份的降级处理。 |
 | `tst_scores.cpp` | 科目 CRUD/重名保护/类型不可变/引用保护/排序/启用停用；成绩校验（满分 0、负分、类型不一致、停用科目、排名人数、超满分警告）、CRUD 与筛选；分数解析与 CSV 转义。 |
 | `tst_summary.cpp` | 按科目/类型/时间汇总、本学期边界、最近一次成绩选择。 |
+| `tst_chart_axis.cpp` | 趋势图横轴标签：每个日期一条、同日多场考试合并、乱序与非法日期、单点居中、空输入。 |
 | `tst_score_model.cpp` | 表格模型行列/表头、展示与对齐、前景色（<60% 警示、超满分错误色）、数值排序角色、proxy 筛选（类型/科目/关键字/日期）与排序、模型重置。 |
 | `tst_profile_page.cpp` | 档案页三态按钮：首次启动的建档按钮、无改动时灰色 `已保存` 且隐藏撤销、改动学段后浅绿 `保存修改` + `撤销更改`、保存后 `撤销修改` 回填保存前的值且不落库、撤销更改不写库、年级提示随学段变化、目标院校往返一致。注意 `QTest::keyClicks` 只支持 ASCII，中文输入用 `setText()`（同样触发 `textChanged`）。 |
 | `tst_settings_page.cpp` | 设置页三态按钮：默认灰色 `已保存` 且隐藏撤销、切换日志级别后浅绿 `保存设置` + `撤销更改`、保存后写库并切到 `撤销修改`、撤销修改回填上一级别但库中仍是新值、撤销更改不写库。 |
@@ -250,7 +279,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 | 成绩表新增一列 | `ScoreTableModel`（`Column` 枚举 + `data` + `headerData` + `SortValueRole`）→ `ScorePage` 列宽/委托 → `tests/tst_score_model.cpp`；列显隐菜单会自动多出一项 |
 | 新增筛选条件 | `ScoreFilterProxyModel`（setter + `filterAcceptsRow`）→ `ScorePage::buildFilterBar/applyFilters` → 模型测试 |
 | 新增页面级快捷键 | `new QShortcut(seq, this)` 后**必须** `setContext(Qt::WidgetWithChildrenShortcut)`；表格内快捷键把 parent 设为表格并使用 `Qt::WidgetShortcut` |
-| 修改趋势图 | `TrendChart::updateChart()`（算点与标题）+ `applyToChart()`（推数据与坐标范围）+ `kTrendChartQml`（结构/主题）+ `tst_trend_chart.cpp`；颜色取 `palette::kChart*` |
+| 修改趋势图 | `TrendChart::updateChart()`（算点与标题）+ `applyToChart()`（推数据、坐标范围与 `dateLabels`）+ `core/ChartAxis`（标签位置/去重，带单测）+ `kTrendChartQml`（结构/主题/日期标签层）+ `tst_trend_chart.cpp`；颜色取 `palette::kChart*` |
 | 改表结构 | 在 `Migrations.cpp` **追加**新版本条目（不要改已有条目）→ 相关 Repository → `tst_database.cpp` |
 | 调整年级推算或档案字段 | `core/SchoolStage.{h,cpp}`（纯逻辑 + 单测）→ 如新增字段则追加迁移 → `StudentProfileRepository` → `ProfilePage` 表单 + `MainWindow::refreshStudentHeader()` |
 | 新增破坏性数据操作 | 用 `ui::confirmTyped()`（`DangerConfirmDialog`）做二级验证 → `storage/DataMaintenance` 里加纯逻辑函数 → `tst_data_maintenance.cpp`；界面只允许调用 maintenance，不直接动文件 |
@@ -281,7 +310,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 - **侧栏**：`QTreeWidget#navTree`。类别行（`makeGroup`）加粗、`Qt::ItemIsSelectable` 被移除，点击只切换展开状态；叶子行（`makeLeaf`）用 `Qt::UserRole` 存页面 id，`QStackedWidget` 索引由 `addPage()` 注册。新增页面时两处 id 必须一致。
 - **快捷键**：窗口级 `Ctrl+1…6` 在 `MainWindow::installShortcuts()` 注册；页面级快捷键见第 6 节。页面快捷键不要与窗口级冲突。
 - **列配置**：键名为 `settings::kScoreHiddenColumns`，值为隐藏列的索引（逗号分隔）。读取时只影响 `QHeaderView`，不要动模型数据；改动后立即写 `settings`。
-- **图表**：使用 Qt Graphs（`QQuickWidget` + QML `GraphsView`，见第 1.1 节）。数据由汇总工作线程返回的 `SummaryOutcome::records` 提供，`TrendChart::setData` 只在 UI 线程重算数据点并推给 QML；颜色来自 `palette::kChart*`。Qt Graphs 采用 GPLv3/商业双许可，发行前需确认许可策略。
+- **图表**：使用 Qt Graphs（`QQuickWidget` + QML `GraphsView`，见第 1.1 节）。视图由 `SummaryPage` 在窗口显示前通过 `TrendChart::preload()` 建好，**不要**改回首次 `showEvent` 才创建（会触发主窗口销毁重建）。数据由汇总工作线程返回的 `SummaryOutcome::records` 提供，`TrendChart::setData` 只在 UI 线程重算数据点并推给 QML；颜色来自 `palette::kChart*`。Qt Graphs 采用 GPLv3/商业双许可，发行前需确认许可策略。
 - **学生信息与年级**：`student_profile` 只存 `stage` 与 `enrollment_year`，**年级永不入库**。任何需要显示年级的地方都调用 `core::resolveGrade(stage, enrollmentYear, QDate::currentDate()).label()`；不要自己写“当前年份 - 入学年份”的算术，也不要在数据库里缓存年级。侧栏用 `MainWindow::refreshStudentHeader()`：建档、保存档案、窗口 `showEvent` 时刷新，未建档时整块隐藏；目标院校显示为灰色小字“目标：…”，为空时隐藏该行（存于 `note` 列，界面字段名为“目标院校”）。学年切换点为 9 月 1 日（`kSchoolYearStartMonth`）。
 - **整库替换**：`DataMaintenance::importDatabaseFile()` 会 `close()` 再 `open()` 同一个 `Database` 对象，所以各页面持有的 `Database&` 引用依然有效；替换后必须由 `MainWindow::reloadAllPages()` 重新拉取数据（设置页发 `dataReplaced()`）。导入校验在**副本**上做，绝不迁移或改写用户选择的原始文件。
 
@@ -296,8 +325,9 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 3. 成绩页：1000+ 条数据下滚动、表头排序、切换各类型/科目/日期/关键字筛选均即时响应且不重建页面；得分率 <60% 显示警示色。
 4. 新增/编辑成绩：清空考试名称或满分填 0 就地报错（红框 + 内联文字）；得分高于满分时弹一次确认。
 5. 科目页：类型/状态为彩色标签；被引用科目删除按钮禁用并提示只能停用；停用后新成绩不可选，历史成绩仍可编辑。
-6. 汇总页：切换全部时间/本学期/自定义后统计刷新、无数据时显示空状态；趋势图随科目与时间范围变化。
+6. 汇总页：切换全部时间/本学期/自定义后统计刷新、无数据时显示空状态；趋势图随科目与时间范围变化；横轴**每个数据点下方只有一个日期**（不再出现多个相同日期）。
 7. 导出明细/汇总为 UTF-8 BOM CSV，Excel 打开中文不乱码。
 8. 档案页与设置页保存三态：灰 `已保存` → 浅绿 `保存修改` + `撤销更改` → `已保存` + `撤销修改`。
 9. 重启后窗口尺寸、最后页面、成绩表列显隐保持；侧栏姓名、年级、目标院校正确，目标为空时该行隐藏，未建档时整块隐藏。
 10. 导出 `.db` 可独立打开；导入需输入「导入」，覆盖后所有页面刷新且 `backups/` 留下快照；重置后档案/科目/成绩清空而 `settings` 与 schema 保留。
+11. 远程桌面或 `QT_QUICK_BACKEND=software` 下打开「成绩趋势」不崩溃、窗口不重建（HWND 不变）、图表可绘制；图表组件初始化失败时显示「图表组件加载失败 + 重试加载图表」，点重试可恢复。
