@@ -12,6 +12,7 @@ class QLabel;
 class QQmlComponent;
 class QQuickWidget;
 class QPushButton;
+class QResizeEvent;
 class QStackedWidget;
 
 namespace laurel {
@@ -50,12 +51,15 @@ public:
 
 protected:
     void showEvent(QShowEvent *event) override;
+    void resizeEvent(QResizeEvent *event) override;
 
 private:
     void updateSubjectChoices();
     void updateChart();
     void ensureChartLoaded();
     void applyToChart();
+    void refreshDateLabels();
+    double minLabelGap(bool withYear) const;
     void showLoadFailure();
     void retryChartLoad();
 

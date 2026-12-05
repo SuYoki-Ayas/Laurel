@@ -10,6 +10,7 @@
 #include <QDateTime>
 #include <QElapsedTimer>
 #include <QFont>
+#include <QFontMetrics>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QQmlComponent>
@@ -18,6 +19,7 @@
 #include <QQuickItem>
 #include <QQuickWidget>
 #include <QPushButton>
+#include <QResizeEvent>
 #include <QScopedValueRollback>
 #include <QStackedWidget>
 #include <QTime>
@@ -131,6 +133,10 @@ QString nativeHandleText(QWidget *widget)
     return handle ? QStringLiteral("0x%1").arg(static_cast<qulonglong>(handle->winId()), 0, 16)
                   : QStringLiteral("none");
 }
+
+constexpr int kLabelPixelSize = 11;   // must match the QML Text pixelSize
+constexpr int kLabelGapPx = 8;        // free space kept between two date labels
+constexpr int kPlotSidePx = 50;       // y-axis labels + margins the plot area loses
 
 } // namespace
 
@@ -265,6 +271,7 @@ void TrendChart::preload()
 void TrendChart::showEvent(QShowEvent *event)
 {
     ensureChartLoaded();
+    refreshDateLabels();
     QWidget::showEvent(event);
 }
 
@@ -464,6 +471,39 @@ void TrendChart::applyToChart()
         axisY->setMax(100.0);
     }
 
+    refreshDateLabels();
+}
+
+double TrendChart::minLabelGap(bool withYear) const
+{
+    // TrendChart's own width already includes the chart host (all layouts use
+    // zero margins), and it is valid in resizeEvent/showEvent, unlike the child
+    // chart area which only gets its geometry after the layout pass.
+    const int plotPx = width() - kPlotSidePx;
+    if (plotPx <= 0)
+        return 0.0;
+
+    QFont labelFont = font();
+    labelFont.setPixelSize(kLabelPixelSize);
+    const QString sample = withYear ? QStringLiteral("00-00-00") : QStringLiteral("00-00");
+    const int labelPx = QFontMetrics(labelFont).horizontalAdvance(sample) + kLabelGapPx;
+    return static_cast<double>(labelPx) / static_cast<double>(plotPx);
+}
+
+void TrendChart::refreshDateLabels()
+{
+    QObject *root = m_view ? m_view->rootObject() : nullptr;
+    if (!root)
+        return;
+
+    QVector<QDate> examDates;
+    examDates.reserve(m_points.size());
+    for (const TrendPoint &point : m_points)
+        examDates.append(point.date);
+
+    const bool withYear = chartaxis::needsYearInLabels(examDates);
+    const chartaxis::DateAxis dateAxis =
+        chartaxis::buildDateAxis(examDates, minLabelGap(withYear));
     QVariantList dateLabels;
     dateLabels.reserve(dateAxis.labels.size());
     for (const chartaxis::DateLabel &label : dateAxis.labels) {
@@ -473,6 +513,15 @@ void TrendChart::applyToChart()
         dateLabels.append(entry);
     }
     root->setProperty("dateLabels", dateLabels);
+}
+
+void TrendChart::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+    // The points and the axis range stay the same; only the number of labels
+    // that fit under them depends on the width.
+    if (m_view && !m_points.isEmpty())
+        refreshDateLabels();
 }
 
 } // namespace laurel

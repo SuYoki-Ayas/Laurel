@@ -14,6 +14,10 @@ private slots:
     void ignoresOrderAndInvalidDates();
     void centresSingleDate();
     void handlesNoDates();
+    void thinsLabelsCloserThanMinGap();
+    void keepsBothEndsWhenSpaceIsTight();
+    void addsYearWhenMonthDayRepeats();
+    void keepsShortFormatWhenMonthDaysAreUnique();
 };
 
 void ChartAxisTest::buildsOneLabelPerDate()
@@ -75,6 +79,58 @@ void ChartAxisTest::handlesNoDates()
     QVERIFY(axis.labels.isEmpty());
     QVERIFY(!axis.first.isValid());
     QVERIFY(!axis.last.isValid());
+}
+
+void ChartAxisTest::thinsLabelsCloserThanMinGap()
+{
+    const chartaxis::DateAxis axis = chartaxis::buildDateAxis(
+        {QDate(2026, 1, 1), QDate(2026, 1, 2), QDate(2026, 1, 3), QDate(2026, 1, 4),
+         QDate(2026, 1, 5)},
+        0.35);
+
+    // Positions are 0.1 / 0.3 / 0.5 / 0.7 / 0.9: 01-02 and 01-04 are too close
+    // to their neighbours, so only 01-01, 01-03 and 01-05 survive.
+    QCOMPARE(axis.labels.size(), 3);
+    QCOMPARE(axis.labels.at(0).text, QStringLiteral("01-01"));
+    QCOMPARE(axis.labels.at(1).text, QStringLiteral("01-03"));
+    QCOMPARE(axis.labels.at(2).text, QStringLiteral("01-05"));
+
+    for (int i = 1; i < axis.labels.size(); ++i)
+        QVERIFY(axis.labels.at(i).pos - axis.labels.at(i - 1).pos >= 0.35);
+}
+
+void ChartAxisTest::keepsBothEndsWhenSpaceIsTight()
+{
+    // Two dates six days apart land 0.1 and 0.9; the requested gap cannot be
+    // met at all, but the axis bounds must still be labelled.
+    const chartaxis::DateAxis axis = chartaxis::buildDateAxis(
+        {QDate(2026, 2, 1), QDate(2026, 2, 6)}, 2.0);
+
+    QCOMPARE(axis.labels.size(), 2);
+    QCOMPARE(axis.labels.at(0).text, QStringLiteral("02-01"));
+    QCOMPARE(axis.labels.at(1).text, QStringLiteral("02-06"));
+}
+
+void ChartAxisTest::addsYearWhenMonthDayRepeats()
+{
+    const QVector<QDate> dates = {QDate(2026, 1, 5), QDate(2026, 8, 1), QDate(2027, 1, 5)};
+    QVERIFY(chartaxis::needsYearInLabels(dates));
+
+    const chartaxis::DateAxis axis = chartaxis::buildDateAxis(dates, 0.0);
+    QCOMPARE(axis.labels.size(), 3);
+    QCOMPARE(axis.labels.at(0).text, QStringLiteral("26-01-05"));
+    QCOMPARE(axis.labels.at(1).text, QStringLiteral("26-08-01"));
+    QCOMPARE(axis.labels.at(2).text, QStringLiteral("27-01-05"));
+}
+
+void ChartAxisTest::keepsShortFormatWhenMonthDaysAreUnique()
+{
+    const QVector<QDate> dates = {QDate(2026, 12, 31), QDate(2027, 1, 1)};
+    QVERIFY(!chartaxis::needsYearInLabels(dates));
+
+    const chartaxis::DateAxis axis = chartaxis::buildDateAxis(dates, 0.0);
+    QCOMPARE(axis.labels.at(0).text, QStringLiteral("12-31"));
+    QCOMPARE(axis.labels.at(1).text, QStringLiteral("01-01"));
 }
 
 QTEST_MAIN(ChartAxisTest)

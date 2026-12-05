@@ -59,8 +59,11 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 - **横轴日期只标在数据点上**：`DateTimeAxis` 的自动刻度会在同一日期重复出多个 `11-09`，所以 QML 里
   `labelsVisible: false`，改由根 `Item` 上的 `Repeater` 用 C++ 推送的 `dateLabels`（`{pos: 0–1 相对位置,
   label: "MM-dd"}`，`applyToChart()` 里 `root->setProperty("dateLabels", …)`）在 `view.plotArea` 上定位绘制。
-  位置与去重由 `core/ChartAxis::buildDateAxis()` 计算（同日多场考试只出一条），改了要同步跑 `tst_chart_axis`；
-  `marginBottom` 因此留了 22px 给这排标签。
+  位置与去重由 `core/ChartAxis::buildDateAxis()` 计算（同日多场考试只出一条；跨年且月日重复时自动改成 `yy-MM-dd`），
+  改了要同步跑 `tst_chart_axis`；`marginBottom` 因此留了 22px 给这排标签。
+- **标签按最小间距抽稀**：`TrendChart::minLabelGap()` 用自身宽度估算绘图区（`width() - 50`）与一个 `MM-dd`
+  标签的像素宽（字体 11px + 8px 间距），把结果作为轴单位的最小间距传给 `buildDateAxis()`；过密的日期会被跳过，
+  但**首尾日期始终保留**。`resizeEvent` 只重算标签，不重推数据点。
 - **窗口显示前预建（`preload()`）**：`SummaryPage` 构造末尾调用 `m_trend->preload()`，在 `window.show()` 之前建好
   `QQuickWidget` 与 QML 场景。**不要**改回"首次 `showEvent` 才创建"：往已显示的顶层窗口里加 `QQuickWidget` 会让 Qt
   切换 backing store 到 `QSurface::Direct3DSurface`（D3D11）并销毁重建原生窗口，用户看到主窗口消失再出现；而且重建会
@@ -146,7 +149,7 @@ Qt Graphs **没有 2D 的 C++ Widget 类**：`QtGraphsWidgets` 只有 3D（`Q3DS
 | `TimeUtils.h` / `TimeUtils.cpp` | 时间工具：UTC ISO-8601 ↔ `QDateTime`、本地时间格式化、当前时间。 |
 | `ScoreSummary.h` / `ScoreSummary.cpp` | 纯聚合逻辑：`DateRange`、`resolveTimeRange`（含“本学期”跨年规则）、`AggregateBucket`，`buildScoreSummary()` 按科目与类型分别统计（OI 与文化课不混算）。可独立单测。 |
 | `CsvExport.h` / `CsvExport.cpp` | RFC 4180 转义、行拼接，写文件时加 UTF-8 BOM（Excel 直接打开中文不乱码）。 |
-| `ChartAxis.h` / `ChartAxis.cpp` | 趋势图横轴标签的纯计算：`buildDateAxis()` 按**去重后的考试日期**生成 `{pos: 0–1, "MM-dd"}` 与轴范围（最早日期 00:00 → 最晚日期 +1 天 00:00，数据点取当天 12:00），保证每个数据点只出一个日期。可独立单测。 |
+| `ChartAxis.h` / `ChartAxis.cpp` | 趋势图横轴标签的纯计算：`buildDateAxis()` 按**去重后的考试日期**生成 `{pos: 0–1, "MM-dd"}` 与轴范围（最早日期 00:00 → 最晚日期 +1 天 00:00，数据点取当天 12:00），保证每个数据点只出一个日期；`needsYearInLabels()` 为真（跨年出现同一月日）时改用 `yy-MM-dd`，避免不同年份显示成同一文本。可独立单测。 |
 | `AppPaths.h` / `AppPaths.cpp` | 数据目录解析（支持 `LAUREL_DATA_DIR` 覆盖）、`laurel.db`、`logs/laurel.log`、`backups/` 路径。 |
 | `Logging.h` / `Logging.cpp` | 安装 Qt 消息处理器、写滚动日志文件、日志级别读写、读取日志尾部（日志页使用）。 |
 
