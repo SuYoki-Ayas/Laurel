@@ -6,6 +6,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QLoggingCategory>
 #include <QMutex>
 #include <QMutexLocker>
 #include <QRegularExpression>
@@ -17,6 +18,8 @@ namespace {
 
 constexpr qint64 kMaxFileSize = 5 * 1024 * 1024;
 constexpr int kMaxRotatedFiles = 3;
+// TEST ONLY: Windows 平台插件（QPA）日志用于排查窗口渲染问题。
+constexpr char kWindowsPlatformCategoryPrefix[] = "qt.qpa.";
 
 QMutex g_mutex;
 QFile *g_file = nullptr;
@@ -59,19 +62,31 @@ void rotateIfNeeded()
     g_file->open(QIODevice::WriteOnly | QIODevice::Append | QIODevice::Text);
 }
 
+bool isWindowsPlatformLog(const QMessageLogContext &context)
+{
+    return context.category != nullptr
+        && qstrncmp(context.category, kWindowsPlatformCategoryPrefix,
+                    sizeof(kWindowsPlatformCategoryPrefix) - 1) == 0;
+}
+
 void messageHandler(QtMsgType type, const QMessageLogContext &context, const QString &message)
 {
     const Level level = levelForMessageType(type);
+    const bool platformLog = isWindowsPlatformLog(context);
 
-    if (level >= g_minimum) {
+    // TEST ONLY: qt.qpa.* 的调试日志不受日志级别过滤，始终写入文件供日志页查看。
+    if (level >= g_minimum || platformLog) {
         QString location;
         if (context.file) {
             location = QStringLiteral(" (%1:%2)").arg(QFileInfo(context.file).fileName()).arg(context.line);
         }
+        const QString text = platformLog
+            ? QStringLiteral("[%1] %2").arg(QString::fromLatin1(context.category), message)
+            : message;
         const QString line = QStringLiteral("%1 [%2] %3%4")
                                  .arg(QDateTime::currentDateTime().toString(
                                           QStringLiteral("yyyy-MM-dd HH:mm:ss.zzz")),
-                                      levelName(level), message, location);
+                                      levelName(level), text, location);
 
         QMutexLocker locker(&g_mutex);
         if (g_file && g_file->isOpen()) {
@@ -114,6 +129,16 @@ void init()
     }
 
     g_previousHandler = qInstallMessageHandler(messageHandler);
+
+    // TEST ONLY: 打开 Windows 平台插件的窗口/渲染相关调试输出，便于在日志页排查渲染问题。
+    QLoggingCategory::setFilterRules(QStringLiteral(
+        "qt.qpa.window.debug=true\n"
+        "qt.qpa.backingstore.debug=true\n"
+        "qt.qpa.events.debug=true\n"
+        "qt.qpa.screen.debug=true\n"
+        "qt.qpa.windowclass.debug=true\n"
+        "qt.qpa.theme.debug=true\n"
+        "qt.qpa.gl.debug=true"));
 
     const QString header = QStringLiteral("===== laurel %1 session start =====")
                                .arg(QString::fromLatin1(LAUREL_VERSION));

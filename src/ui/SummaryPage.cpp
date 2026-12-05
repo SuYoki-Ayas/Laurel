@@ -12,6 +12,7 @@
 #include <QComboBox>
 #include <QDateEdit>
 #include <QDir>
+#include <QElapsedTimer>
 #include <QFileDialog>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -348,6 +349,8 @@ void SummaryPage::reload()
 
 void SummaryPage::startQuery(const DateRange &range)
 {
+    // TEST ONLY: 汇总页渲染日志，用于在日志页排查渲染问题。
+    qInfo().noquote() << QStringLiteral("[汇总渲染] 开始统计：%1").arg(range.displayText());
     m_running = true;
     m_pending = false;
     m_exportButton->setEnabled(false);
@@ -360,11 +363,15 @@ void SummaryPage::startQuery(const DateRange &range)
 void SummaryPage::applyOutcome(const SummaryOutcome &outcome)
 {
     if (!outcome.ok) {
+        qWarning().noquote() << QStringLiteral("[汇总渲染] 统计失败：%1").arg(outcome.error);
         m_summary->setText(QStringLiteral("统计失败：%1").arg(outcome.error));
         if (m_trend)
             m_trend->clear();
         return;
     }
+
+    QElapsedTimer renderTimer;
+    renderTimer.start();
 
     m_lastSummary = outcome.summary;
     if (m_trend)
@@ -391,12 +398,23 @@ void SummaryPage::applyOutcome(const SummaryOutcome &outcome)
 
     updateEmptyState();
     m_exportButton->setEnabled(m_lastSummary.recordCount > 0);
+
+    qInfo().noquote() << QStringLiteral(
+                             "[汇总渲染] 汇总表渲染完成：%1 条成绩，科目 %2 行，类型 %3 行，耗时 %4 ms")
+                             .arg(m_lastSummary.recordCount)
+                             .arg(m_lastSummary.bySubject.size())
+                             .arg(m_lastSummary.byType.size())
+                             .arg(renderTimer.elapsed());
 }
 
 void SummaryPage::updateEmptyState()
 {
     const bool empty = m_lastSummary.recordCount == 0;
     m_content->setCurrentIndex(empty ? 0 : 1);
+
+    // TEST ONLY: 记录汇总页实际展示的是空状态还是汇总表。
+    qInfo().noquote() << QStringLiteral("[汇总渲染] 显示%1")
+                             .arg(empty ? QStringLiteral("空状态") : QStringLiteral("汇总表"));
 
     if (!empty) {
         m_summary->setText(QStringLiteral("%1 · 共 %2 条成绩 · %3 个科目")
